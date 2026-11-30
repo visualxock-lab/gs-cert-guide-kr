@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GS인증 실무 가이드 (비공식)</title>
-<meta name="description" content="GS인증(소프트웨어 품질인증) 기능시험을 준비하는 실무자를 위한 비공식 오픈 문서 — 사전준비 체크리스트, 제품 설치 구성도 규격·템플릿, 브라우저에서 바로 쓰는 구성도 빌더(PPTX 출력), 시험환경 네트워크 도표, 기능목록(대·중·소) 추출기.">
+<meta name="description" content="GS인증(소프트웨어 품질인증) 기능시험을 준비하는 실무자를 위한 비공식 오픈 문서 — 사전준비 체크리스트, 제품 설치 구성도 규격·템플릿, 브라우저에서 바로 쓰는 구성도 빌더(PPTX 출력), 시험환경 네트워크 도표, 기능목록(대·중·소) 추출기, 일정 역산 계산기.">
 <meta property="og:title" content="GS인증 실무 가이드 (비공식)">
 <meta property="og:description" content="체크리스트 · 설치 구성도 템플릿 · 편집 가능한 PPTX를 뽑는 구성도 빌더 · 시험환경 네트워크 도표">
 <meta property="og:type" content="website">
@@ -96,7 +96,7 @@
       </span>
       <div>
         <h1>GS인증 실무 가이드</h1>
-        <div class="sub">체크리스트 · 구성도 템플릿 · PPTX 빌더 · 기능목록 추출기</div>
+        <div class="sub">체크리스트 · 구성도 템플릿 · PPTX 빌더 · 기능목록 추출기 · 일정 계산기</div>
       </div>
       <span class="badge">비공식</span>
     </div>
@@ -162,9 +162,20 @@
       <p>제품명·버전, 배포 형태, 기능 수, 시험환경, 감면 증빙 — 견적 문의 전에 고정할 5가지와 「화면 1개 = 기능 1개」 원칙, 추출기 사용법.</p>
       <div class="go">GitHub에서 보기 →</div>
     </a>
-  </div>
 
-  <div class="note">
+    <a class="card" href="tools/schedule-calculator.html">
+      <div class="k">도구 · 설치 없음</div>
+      <h3>일정 역산 계산기</h3>
+      <p>목표 인증서 수령일을 넣으면 <b>입금·사전점검·체크리스트 제출</b> 마일스톤을 거꾸로 계산합니다. 구간별 일수 조정, 11~12월 성수기 경고, <b>.ics·.csv</b> 내보내기.</p>
+      <div class="go">계산기 열기 →</div>
+    </a>
+
+    <a class="card" href="https://github.com/visualxock-lab/gs-cert-guide-kr/blob/main/guides/03-schedule-and-timeline.md" target="_blank" rel="noopener">
+      <div class="k">문서 · 3회차</div>
+      <h3>접수부터 인증서까지 일정 역산표</h3>
+      <p>KTL 기준 구간별 소요기간(중앙값)과 합계, 일정이 갈리는 두 병목 — <b>수수료 입금</b>과 <b>사전점검 후 체크리스트 제출</b>, 연말 성수기 대비.</p>
+      <div class="go">GitHub에서 보기 →</div>
+    </a>
     <b>처음 오셨다면</b> — 구성도는 <b>빌더</b>에서 3분이면 끝납니다. 프리셋을 고르고 객체명·프로토콜만 바꾼 뒤 <b>PPTX 다운로드</b>를 누르세요.
     제품설명서 PDF가 있다면 빌더 안의 <b>AI 프롬프트</b>로 JSON을 만들어 붙여넣는 쪽이 빠릅니다.
     (PPTX 변환 라이브러리는 CDN에서 한 번 받아옵니다. 사내망에서 막혀 있으면 SVG·PNG 저장을 쓰세요.)

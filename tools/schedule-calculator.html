@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTL GS인증 일정 역산 계산기 (비공식)</title>
+<meta name="description" content="KTL(한국산업기술시험원) 기준 GS인증 구간별 소요기간을 바탕으로 목표 인증서 수령일 역산 또는 시작일 순산 마일스톤을 계산하고 .ics 캘린더와 .csv 표로 내려받는 비공식 도구입니다.">
+<style>
+  :root{
+    --ink:#1f2a30; --ink-2:#43555e; --muted:#6b7c85; --line:#dfe6e9; --line-2:#eef2f4;
+    --paper:#ffffff; --bg:#f5f7f8; --panel:#ffffff;
+    --green:#2e9e4f; --green-soft:#eaf6ee; --red:#e53935; --red-soft:#fdeceb;
+    --navy:#1f4e79; --navy-soft:#eef4fa; --amber:#8a5a00; --amber-soft:#fff6e5;
+    --shadow:0 1px 2px rgba(16,32,39,.06), 0 8px 24px rgba(16,32,39,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;
+    font-size:14px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:64px;
+  }
+  header.top{
+    background:linear-gradient(180deg,#ffffff 0%, #fbfcfc 100%);
+    border-bottom:1px solid var(--line);
+    padding:14px 22px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;background:var(--green-soft);
+    border:1px solid #cfe8d7; display:grid; place-items:center; flex:0 0 auto; font-size:18px;
+  }
+  .brand h1{font-size:17px; margin:0; letter-spacing:-.2px; white-space:nowrap}
+  .brand .sub{font-size:12px; color:var(--muted); margin-top:-2px}
+  .badge{
+    font-size:11px; font-weight:700; color:var(--amber); background:var(--amber-soft); border:1px solid #f3ddb0;
+    padding:2px 8px; border-radius:999px; white-space:nowrap;
+  }
+  .badge.ktl{color:var(--navy); background:var(--navy-soft); border-color:#c9dcf0}
+  .top .spacer{flex:1 1 auto}
+  .top .actions{display:flex; gap:8px; flex-wrap:wrap}
+  button{font-family:inherit; font-size:13px; cursor:pointer}
+  .btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none;
+    padding:8px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px;
+    transition:background .12s, border-color .12s, transform .06s;
+  }
+  .btn:hover{background:#f7fafb; border-color:#c9d6db}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--green); border-color:#268a44; color:#fff; font-weight:700}
+  .btn.primary:hover{background:#278a45}
+  .btn.navy{background:var(--navy); border-color:#173d5f; color:#fff; font-weight:700}
+  .btn.navy:hover{background:#184166}
+  .btn.small{padding:5px 9px; font-size:12px; border-radius:7px}
+
+  .steps-nav{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    padding:10px 22px 0; font-size:12.5px; color:var(--muted);
+  }
+  .steps-nav a{color:var(--ink-2); text-decoration:none; padding:3px 8px; border-radius:999px; border:1px solid transparent}
+  .steps-nav a:hover{border-color:var(--line); background:#fff}
+  .steps-nav a.active{background:#fff; border-color:var(--line); font-weight:700; color:var(--ink)}
+  .steps-nav b{color:var(--green); margin-right:3px}
+  .steps-nav .arw{color:#c3ced3}
+
+  main{max-width:1120px; margin:0 auto; padding:14px 22px 8px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:16px 18px; min-width:0}
+  .notice{
+    background:var(--amber-soft); border:1px solid #f0d7a1; border-radius:10px;
+    padding:12px 15px; font-size:13px; color:#5a3b00; line-height:1.6;
+  }
+  .notice strong{color:#3d2700}
+  .peak-alert{
+    display:none; margin-bottom:12px; padding:11px 14px; border-radius:10px;
+    background:var(--red-soft); border:1px solid #f5c2c0; color:#7f1d1d; font-size:13px; line-height:1.55;
+  }
+  .peak-alert.ok{
+    background:var(--amber-soft); border-color:#f0d7a1; color:#5a3b00;
+  }
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .grid-4{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px}
+  @media (max-width:860px){ .grid-2{grid-template-columns:1fr} .grid-4{grid-template-columns:repeat(2, minmax(0,1fr))} }
+  @media (max-width:560px){ main{padding:10px 12px 6px} .panel{padding:12px} header.top{padding:12px 14px} .grid-4{grid-template-columns:1fr} }
+
+  h2.sec{font-size:15px; margin:0 0 12px; display:flex; align-items:center; gap:8px}
+  label.field{display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--ink-2); font-weight:600}
+  input[type="text"], input[type="date"], input[type="number"], select{
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px;
+    font-family:inherit; font-size:13.5px; color:var(--ink); background:#fff;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(46,158,79,.12)}
+
+  .mode-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .mode-tab{
+    flex:1 1 160px; padding:10px 12px; border:1px solid var(--line); border-radius:9px;
+    background:#fbfcfc; text-align:left; transition:all .12s;
+  }
+  .mode-tab strong{display:block; font-size:13.5px; color:var(--ink)}
+  .mode-tab span{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .mode-tab.active{background:var(--green-soft); border-color:#89cfa0}
+  .mode-tab.active strong{color:#1b6d33}
+
+  .presets{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .dur-grid{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:10px}
+  @media (max-width:860px){ .dur-grid{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+  .kpi{
+    background:#fbfcfc; border:1px solid var(--line-2); border-radius:10px; padding:12px 14px;
+  }
+  .kpi.highlight{background:var(--green-soft); border-color:#bfe3ca}
+  .kpi .lbl{font-size:12px; color:var(--muted); font-weight:600}
+  .kpi .val{font-size:20px; font-weight:800; color:var(--ink); margin-top:3px; letter-spacing:-.3px}
+  .kpi.highlight .val{color:#1b6d33}
+  .kpi .sub{font-size:11.5px; color:var(--ink-2); margin-top:2px}
+
+  table.tl{width:100%; border-collapse:collapse; font-size:13.5px}
+  table.tl th{
+    text-align:left; font-size:12px; color:var(--muted); font-weight:700;
+    padding:9px 10px; border-bottom:2px solid var(--line); background:#fafbfc;
+  }
+  table.tl td{padding:10px; border-bottom:1px solid var(--line-2); vertical-align:top}
+  table.tl tr.bottleneck{background:#fffaf0}
+  table.tl tr.target-row{background:var(--green-soft)}
+  .pill{
+    display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px;
+    background:#eef2f4; color:var(--ink-2); white-space:nowrap;
+  }
+  .pill.star{background:#fde7c2; color:#7a4900}
+  .pill.done{background:#d4eedc; color:#18642e}
+  .date-cell{font-weight:700; white-space:nowrap}
+  .dday-cell{font-weight:700; color:var(--navy); white-space:nowrap}
+
+  footer.foot{
+    max-width:1120px; margin:16px auto 0; padding:0 22px; font-size:12.5px; color:var(--muted);
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">📅</div>
+    <div>
+      <h1>KTL GS인증 일정 역산 계산기 <span class="badge">비공식</span> <span class="badge ktl">KTL 기준</span></h1>
+      <div class="sub">목표 인증서 수령일 역산 · 입금/체크리스트 병목 체크 · .ics 캘린더 &amp; .csv 내보내기 (서버 전송 없음)</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="actions">
+    <label class="btn small" style="cursor:pointer">
+      📂 공통 JSON 불러오기
+      <input type="file" id="jsonIn" accept=".json,application/json" style="display:none">
+    </label>
+    <button class="btn small" id="btnExportJson">💾 JSON 저장</button>
+    <button class="btn small" id="btnExportCsv">📊 CSV 저장</button>
+    <button class="btn primary small" id="btnExportIcs">📅 캘린더(.ics) 저장</button>
+  </div>
+</header>
+
+<nav class="steps-nav" aria-label="시리즈 도구 이동">
+  <a href="diagram-builder.html"><b>1편</b> 설치 구성도 빌더</a>
+  <span class="arw">→</span>
+  <a href="feature-list-extractor.html"><b>2편</b> 기능목록 추출기</a>
+  <span class="arw">→</span>
+  <a href="schedule-calculator.html" class="active"><b>3편</b> 일정 역산 계산기</a>
+</nav>
+
+<main>
+  <div class="notice">
+    <strong>꼭 확인하세요 (KTL 기준 안내)</strong> — 이 계산기의 기본 일수는 <strong>KTL(한국산업기술시험원) 기준</strong> 실무 분포(중앙값)를 바탕으로 합니다. 다른 시험기관은 대기·소요 기간이 KTL보다 훨씬 긴 경우가 많으므로 타 기관 접수 시에는 참고용으로만 보세요. KTL은 <strong>체크리스트 제출 및 사전점검 이후 2개월(60일) 내</strong> 완료를 원칙으로 하며, <strong>① 수수료 입금(사전점검 조건)</strong>과 <strong>② 사전점검 후 체크리스트 빠른 제출(시험자 배정 조건)</strong>이 전체 일정을 좌우합니다.
+  </div>
+
+  <section class="panel">
+    <h2 class="sec">1. 계산 기준과 날짜 입력</h2>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab active" data-mode="reverse">
+        <strong>🎯 목표 인증서 수령일 기준 역산</strong>
+        <span>납품·조달 마감일에 맞춰 언제 견적/입금할지 계산</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="forward_req">
+        <strong>🚀 견적의뢰일 기준 순산</strong>
+        <span>오늘 견적 문의를 넣으면 언제쯤 인증서가 나올지 계산</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="forward_pay">
+        <strong>💳 입금 예정일 기준 순산</strong>
+        <span>입금 날짜가 정해진 경우 사전점검~발급 일정 계산</span>
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+        <label class="field">
+          <span id="baseDateLabel">목표 인증서 수령일</span>
+          <input type="date" id="baseDate">
+        </label>
+        <label class="field">
+          <span>주말 보정</span>
+          <select id="weekendMode">
+            <option value="weekday">토·일은 가까운 평일로 보정</option>
+            <option value="raw">달력일 그대로 표시</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px">
+        <label class="field">
+          <span>제품명 (선택 · 일정표/캘린더 제목용)</span>
+          <input type="text" id="prodName" placeholder="예: OO 스마트 관제 플랫폼">
+        </label>
+        <label class="field">
+          <span>버전 (선택)</span>
+          <input type="text" id="prodVer" placeholder="예: V1.0">
+        </label>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span style="font-size:12.5px; color:var(--muted); align-self:center; font-weight:600">구간 일수 프리셋:</span>
+      <button type="button" class="btn small" data-preset="median">📌 KTL 기준 표준 (중앙값 · 약 86일)</button>
+      <button type="button" class="btn small" data-preset="fast">⚡ 빠른 진행 (입금·체크리스트 즉시 · 약 55일)</button>
+      <button type="button" class="btn small" data-preset="buffer">🛡️ 여유 일정 (대기·보완 포함 · 약 115일)</button>
+      <button type="button" class="btn small" data-preset="yearend">🎄 연말 성수기 (11~12월 발급 · 약 135일)</button>
+    </div>
+
+    <div class="dur-grid">
+      <label class="field"><span>① 견적의뢰 → 견적수령 (일)</span><input type="number" min="0" max="120" id="d1"></label>
+      <label class="field"><span>② 견적수령 → 입금 완료 ★ (일)</span><input type="number" min="0" max="120" id="d2"></label>
+      <label class="field"><span>③ 입금 → 사전점검 (일)</span><input type="number" min="0" max="180" id="d3"></label>
+      <label class="field"><span>④ 사전점검 → 체크리스트 제출 ★ (일)</span><input type="number" min="0" max="120" id="d4a"></label>
+      <label class="field"><span>⑤ 체크리스트 제출 → 평가 시작 (일)</span><input type="number" min="0" max="120" id="d4b"></label>
+      <label class="field"><span>⑥ 평가 시작 → 평가 종료 (일)</span><input type="number" min="1" max="120" id="d5"></label>
+      <label class="field"><span>⑦ 평가 종료 → 인증위원회 (일)</span><input type="number" min="0" max="30" id="d6"></label>
+      <label class="field"><span>⑧ 인증위원회 → 인증서 발급 (일)</span><input type="number" min="0" max="30" id="d7"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="sec">2. 한눈에 보는 일정 요약</h2>
+    <div id="peakAlert" class="peak-alert"></div>
+    <div class="grid-4" id="kpiGrid"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="sec">3. 단계별 마일스톤 일정표</h2>
+    <div style="overflow-x:auto">
+      <table class="tl">
+        <thead>
+          <tr>
+            <th style="width:140px">예상 날짜</th>
+            <th style="width:90px">D-Day</th>
+            <th style="width:190px">단계</th>
+            <th>실무 체크포인트</th>
+          </tr>
+        </thead>
+        <tbody id="tlBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>비공식 실무 가이드 (KTL 기준) · 공식 접수/상담: <a href="https://ktlsw.kr/" target="_blank" rel="noopener">ktlsw.kr</a> · <code>gs@ktl.re.kr</code></div>
+  <div>모든 계산은 브라우저 안에서만 처리됩니다.</div>
+</footer>
+
+<script>
+const PRESETS = {
+  median:  { d1: 2, d2: 15, d3: 24, d4a: 7,  d4b: 20, d5: 16, d6: 1, d7: 1 },
+  fast:    { d1: 2, d2: 3,  d3: 12, d4a: 3,  d4b: 10, d5: 14, d6: 1, d7: 1 },
+  buffer:  { d1: 5, d2: 20, d3: 28, d4a: 14, d4b: 21, d5: 22, d6: 2, d7: 3 },
+  yearend: { d1: 5, d2: 15, d3: 38, d4a: 10, d4b: 40, d5: 22, d6: 2, d7: 3 }
+};
+
+let currentMode = 'reverse';
+let loadedProfile = null;
+
+const $ = id => document.getElementById(id);
+const durIds = ['d1','d2','d3','d4a','d4b','d5','d6','d7'];
+
+function toDateStr(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDays(dt, n) {
+  const r = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+function adjustWeekend(dt, dir) {
+  if ($('weekendMode').value === 'raw') return dt;
+  const r = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  const day = r.getDay();
+  if (day === 6) r.setDate(r.getDate() + (dir < 0 ? -1 : 2));
+  else if (day === 0) r.setDate(r.getDate() + (dir < 0 ? -2 : 1));
+  return r;
+}
+
+function formatKo(dt) {
+  const w = ['일','월','화','수','목','금','토'][dt.getDay()];
+  return `${toDateStr(dt)} (${w})`;
+}
+
+function getDurations() {
+  const o = {};
+  durIds.forEach(k => o[k] = Math.max(0, parseInt($(k).value || '0', 10)));
+  return o;
+}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  durIds.forEach(k => $(k).value = p[k]);
+  render();
+}
+
+function computeMilestones() {
+  const baseStr = $('baseDate').value;
+  if (!baseStr) return [];
+  const base = parseDate(baseStr);
+  const d = getDurations();
+
+  // Offsets relative to reqDate = 0
+  const offReq = 0;
+  const offQuote = offReq + d.d1;
+  const offPay = offQuote + d.d2;
+  const offPre = offPay + d.d3;
+  const offChk = offPre + d.d4a;
+  const offEvalStart = offChk + d.d4b;
+  const offEvalEnd = offEvalStart + d.d5;
+  const offComm = offEvalEnd + d.d6;
+  const offIssue = offComm + d.d7;
+
+  let anchorOffset = 0;
+  if (currentMode === 'reverse') anchorOffset = offIssue;
+  else if (currentMode === 'forward_req') anchorOffset = offReq;
+  else if (currentMode === 'forward_pay') anchorOffset = offPay;
+
+  const reqRaw = addDays(base, -anchorOffset);
+  const dir = currentMode === 'reverse' ? -1 : 1;
+
+  const defs = [
+    { key:'req', off:offReq, title:'1. 견적의뢰', tip:'제품명·버전·기능목록 초안(2회차) 정리 후 KTL 견적 문의', badge:'' },
+    { key:'quote', off:offQuote, title:'2. 견적수령', tip:'견적서 금액 확인 및 사내 입금 품의·세금계산서 처리 시작', badge:'' },
+    { key:'pay', off:offPay, title:'3. 수수료 입금 완료', tip:'입금 완료해야 사전점검 가능! 사내 결재 지연을 가장 조심할 구간', badge:'star', badgeText:'핵심 병목 ①' },
+    { key:'pre', off:offPre, title:'4. 사전점검', tip:'설명서·시험환경 확인 및 KTL 체크리스트 파일 수령', badge:'' },
+    { key:'chk', off:offChk, title:'5. 체크리스트 제출', tip:'체크리스트 파일을 빠르게 제출해야 시험자(평가자) 배정 진행', badge:'star', badgeText:'핵심 병목 ②' },
+    { key:'eval_start', off:offEvalStart, title:'6. 평가 시작', tip:'시험자 배정 완료 및 본 시험 착수 (이후 결함 회신 속도 중요)', badge:'' },
+    { key:'eval_end', off:offEvalEnd, title:'7. 평가 종료', tip:'결함 보완 및 확인 시험 완료', badge:'' },
+    { key:'comm', off:offComm, title:'8. 인증위원회 심의', tip:'인증위원회 상정 및 심의 의결', badge:'' },
+    { key:'issue', off:offIssue, title:'9. 인증서 발급', tip:'GS인증서 및 시험성적서 수령 (사전점검 후 약 2개월 내 원칙)', badge:'done', badgeText:'완료' }
+  ];
+
+  const rows = defs.map(item => {
+    const raw = addDays(reqRaw, item.off);
+    const dt = (item.off === anchorOffset) ? raw : adjustWeekend(raw, dir);
+    return { ...item, date: dt };
+  });
+  const issueDate = rows[rows.length - 1].date;
+  return rows.map(item => ({
+    ...item,
+    dday: Math.round((item.date - issueDate) / 86400000)
+  }));
+}
+
+function render() {
+  const list = computeMilestones();
+  if (!list.length) return;
+  const byKey = Object.fromEntries(list.map(x => [x.key, x]));
+  const totalDays = Math.round((byKey.issue.date - byKey.req.date) / 86400000);
+  const payToIssue = Math.round((byKey.issue.date - byKey.pay.date) / 86400000);
+  const preToIssue = Math.round((byKey.issue.date - byKey.pre.date) / 86400000);
+  const issueMonth = byKey.issue.date.getMonth() + 1;
+  const peakEl = $('peakAlert');
+
+  if (issueMonth === 11 || issueMonth === 12) {
+    peakEl.style.display = 'block';
+    if (totalDays >= 120) {
+      peakEl.className = 'peak-alert ok';
+      peakEl.innerHTML = `<strong>🎄 연말(11~12월) 발급 성수기 반영됨</strong> — ${issueMonth}월 발급 목표는 접수가 몰려 평소보다 <strong>1~2개월 더 먼저</strong> 접수해야 합니다. 현재 총 <strong>${totalDays}일(약 ${(totalDays/30).toFixed(1)}개월)</strong> 일정으로 연말 여유가 반영되어 있습니다.`;
+    } else {
+      peakEl.className = 'peak-alert';
+      peakEl.innerHTML = `<strong>⚠️ 연말(11~12월) 발급 성수기 주의</strong> — ${issueMonth}월 인증서 발급이 목표라면 접수가 몰려 평소보다 <strong>1~2개월 더 먼저</strong> 접수해야 합니다. 위 프리셋에서 <strong>「🎄 연말 성수기 (약 135일)」</strong>를 누르거나 대기 일수를 넉넉히 잡아 보세요.`;
+    }
+  } else {
+    peakEl.style.display = 'none';
+  }
+
+  $('kpiGrid').innerHTML = `
+    <div class="kpi highlight">
+      <div class="lbl">${currentMode === 'reverse' ? '견적의뢰 시작 권장일' : '예상 인증서 발급일'}</div>
+      <div class="val">${formatKo(currentMode === 'reverse' ? byKey.req.date : byKey.issue.date)}</div>
+      <div class="sub">전체 소요 약 ${totalDays}일 (견적→발급)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">핵심 병목 ① 입금 완료 목표</div>
+      <div class="val">${formatKo(byKey.pay.date)}</div>
+      <div class="sub">입금→발급 약 ${payToIssue}일</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">핵심 병목 ② 체크리스트 제출</div>
+      <div class="val">${formatKo(byKey.chk.date)}</div>
+      <div class="sub">사전점검→발급 약 ${preToIssue}일 (원칙 60일 내)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">평가 기간 (시작 → 종료)</div>
+      <div class="val">${toDateStr(byKey.eval_start.date).slice(5)} ~ ${toDateStr(byKey.eval_end.date).slice(5)}</div>
+      <div class="sub">평가 ${$('d5').value}일 · 심의/발급 ${Number($('d6').value)+Number($('d7').value)}일</div>
+    </div>
+  `;
+
+  $('tlBody').innerHTML = list.map(row => {
+    const cls = row.badge === 'star' ? 'bottleneck' : (row.badge === 'done' ? 'target-row' : '');
+    const badgeHtml = row.badge ? ` <span class="pill ${row.badge}">${row.badgeText}</span>` : '';
+    const ddayTxt = row.dday === 0 ? 'D-Day' : (row.dday < 0 ? `D${row.dday}` : `D+${row.dday}`);
+    return `
+      <tr class="${cls}">
+        <td class="date-cell">${formatKo(row.date)}</td>
+        <td class="dday-cell">${ddayTxt}</td>
+        <td><strong>${row.title}</strong>${badgeHtml}</td>
+        <td>${row.tip}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function getPrefix() {
+  const n = $('prodName').value.trim();
+  const v = $('prodVer').value.trim();
+  if (!n) return '[GS인증] ';
+  return `[GS인증 · ${n}${v ? ' ' + v : ''}] `;
+}
+
+$('btnExportCsv').addEventListener('click', () => {
+  const list = computeMilestones();
+  const rows = [['단계', '예상날짜', 'D-Day', '구분', '체크포인트']];
+  list.forEach(r => {
+    const ddayTxt = r.dday === 0 ? 'D-Day' : (r.dday > 0 ? `D+${r.dday}` : `D${r.dday}`);
+    rows.push([r.title, toDateStr(r.date), ddayTxt, r.badgeText || '일반', r.tip]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ktl-gs-schedule-${toDateStr(new Date())}.csv`;
+  a.click();
+});
+
+$('btnExportIcs').addEventListener('click', () => {
+  const list = computeMilestones();
+  const prefix = getPrefix();
+  const now = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//gs-cert-guide-kr//schedule-calculator//KO',
+    'CALSCALE:GREGORIAN'
+  ];
+  list.forEach((r, idx) => {
+    const ds = toDateStr(r.date).replace(/-/g,'');
+    const nextDs = toDateStr(addDays(r.date, 1)).replace(/-/g,'');
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:gs-${r.key}-${ds}-${idx}@gs-cert-guide-kr`);
+    lines.push(`DTSTAMP:${now}`);
+    lines.push(`DTSTART;VALUE=DATE:${ds}`);
+    lines.push(`DTEND;VALUE=DATE:${nextDs}`);
+    lines.push(`SUMMARY:${prefix}${r.title}`);
+    lines.push(`DESCRIPTION:${r.tip} (KTL 기준 비공식 역산 일정)`);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ktl-gs-schedule-${toDateStr(new Date())}.ics`;
+  a.click();
+});
+
+$('jsonIn').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      loadedProfile = data;
+      const pName = (data.product && data.product.name) || data.productName || '';
+      const pVer = (data.product && data.product.version) || data.version || '';
+      if (pName) $('prodName').value = pName;
+      if (pVer) $('prodVer').value = pVer;
+      render();
+    } catch { alert('JSON 파일을 읽을 수 없습니다.'); }
+  };
+  reader.readAsText(f);
+});
+
+$('btnExportJson').addEventListener('click', () => {
+  const list = computeMilestones();
+  const base = loadedProfile && typeof loadedProfile === 'object' ? { ...loadedProfile } : {};
+  const pName = $('prodName').value.trim();
+  const pVer = $('prodVer').value.trim();
+  base.product = { ...(base.product || {}), name: pName, version: pVer };
+  if (pName) base.productName = pName;
+  if (pVer) base.version = pVer;
+  base.schedule = {
+    basis: 'KTL',
+    mode: currentMode,
+    baseDate: $('baseDate').value,
+    durations: getDurations(),
+    milestones: list.map(r => ({ key: r.key, title: r.title, date: toDateStr(r.date), dday: r.dday }))
+  };
+  const blob = new Blob([JSON.stringify(base, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'product-profile.json';
+  a.click();
+});
+
+document.querySelectorAll('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    const labels = {
+      reverse: '목표 인증서 수령일',
+      forward_req: '예상 견적의뢰일',
+      forward_pay: '입금 예정일'
+    };
+    $('baseDateLabel').textContent = labels[currentMode];
+    render();
+  });
+});
+
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+});
+
+['baseDate','weekendMode','prodName','prodVer',...durIds].forEach(id => {
+  $(id).addEventListener('input', render);
+  $(id).addEventListener('change', render);
+});
+
+// Init: default target date = today + 90 days
+$('baseDate').value = toDateStr(addDays(new Date(), 90));
+applyPreset('median');
+</script>
+</body>
+</html>

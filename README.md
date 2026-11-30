@@ -6,6 +6,7 @@
 - 문서 사이트처럼 읽기: 이 README → 필요한 문서로 바로 이동
 - **구성도 바로 그리기**: [`tools/diagram-builder.html`](tools/diagram-builder.html) (설치 없이 브라우저에서 실행 → PPTX 다운로드)
 - **기능목록 초안 뽑기**: [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html) (매뉴얼·메뉴표 → 엑셀·CSV·마크다운·JSON)
+- **인증서 수령일 역산하기**: [`tools/schedule-calculator.html`](tools/schedule-calculator.html) (목표일 ↔ 시작일 양방향 계산 → `.ics`·`.csv`)
 - AI 에이전트·LLM에게 이 저장소를 알리려면: [`llms.txt`](llms.txt)
 - 라이선스·기여 방법: [문서 끝](#라이선스--기여) 참고
 
@@ -41,6 +42,8 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 | [`tools/diagram-builder.html`](tools/diagram-builder.html) | **설치 구성도 웹 빌더** — 프리셋 2종 / 폼 편집 / JSON 붙여넣기 → 실시간 미리보기 → **편집 가능한 `.pptx`**·SVG·PNG 다운로드 | 프로토타입 |
 | [`guides/02-scope-and-feature-list.md`](guides/02-scope-and-feature-list.md) | **2회차 · 인증 범위 확정 · 견적의뢰서 5가지 · 기능목록(대·중·소) 초안 뽑기** — 견적 전에 고정할 5가지 + 자주 빠지는 실수 3가지, 「화면 1개 = 기능 1개」 원칙 4가지, 짝꿍 도구 사용법, 공식 사전상담 창구 | 초판 |
 | [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html) | **기능목록 추출기** — 매뉴얼(`.docx`·`.pdf`·`.txt`·`.md`)·기능표(`.csv`·`.xlsx`)·DB 메뉴표 → 기능목록(대·중·소) 초안 → **엑셀·CSV·마크다운·공통 JSON**. 서버 전송 없는 브라우저 로컬 처리, 1편 빌더의 JSON 이어받기 | 프로토타입 |
+| [`guides/03-schedule-and-timeline.md`](guides/03-schedule-and-timeline.md) | **3회차 · 접수부터 인증서까지 일정 역산표** — KTL 기준 구간별 소요기간(중앙값)과 합계, 일정이 갈리는 두 병목(입금·사전점검 후 체크리스트 제출), 11~12월 성수기 대비, 짝꿍 계산기 사용법 | 초판 |
+| [`tools/schedule-calculator.html`](tools/schedule-calculator.html) | **일정 역산 계산기** — 목표 인증서 수령일 역산 / 견적의뢰일·입금일 순산, 구간별 일수 조정, 연말 성수기 경고·프리셋, **`.ics` 캘린더·`.csv` 일정표** 내보내기. 100% 브라우저 로컬 처리 | 프로토타입 |
 | [`tools/schema/product-profile.schema.json`](tools/schema/product-profile.schema.json) | **공통 JSON 스키마(`product-profile` v0.1)** — 구성도 빌더·기능목록 추출기·이후 환경표 도구가 같은 형식으로 읽고 쓰는 상위 호환 스키마 | 신규 |
 | [`llms.txt`](llms.txt) | AI 에이전트용 저장소 요약과 문서 지도 | 개정판 |
 | [`preview/`](preview) | 구성도 3종 렌더링 PNG와 빌더·기능목록 추출기 화면, 예시 PPTX (원본은 코드·데이터) | 갱신 |
@@ -54,7 +57,7 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 ### 시즌 1 — 사전준비 (진행 중)
 
 - [x] 사전준비 자가진단 체크리스트
-- [ ] 접수부터 인증서까지 일정 역산표 (평가 대기 포함)
+- [x] 접수부터 인증서까지 일정 역산표 (평가 대기 포함) → [`guides/03-schedule-and-timeline.md`](guides/03-schedule-and-timeline.md) (일정 역산 계산기 [`tools/schedule-calculator.html`](tools/schedule-calculator.html) 포함)
 - [x] 견적 의뢰 전에 정리해 두면 좋은 5가지 (제품 범위·기능 수·배포 형태) → [`guides/02-scope-and-feature-list.md`](guides/02-scope-and-feature-list.md) (기능목록 대·중·소 초안 뽑기 + [`기능목록 추출기`](tools/feature-list-extractor.html) 포함)
 - [ ] FAQ: 재인증·부분변경·다국어 시험은 언제 해당되나
 
@@ -101,7 +104,8 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 1. **구성도는 웹 빌더로 한 번에** — [`tools/diagram-builder.html`](tools/diagram-builder.html)을 열고 프리셋(① 웹/API/DB, ② CCTV·IoT)을 고른 뒤 객체명·프로토콜만 바꾸면, 5가지 표기 규격이 적용된 그림이 나옵니다. **PPTX 다운로드**를 누르면 파워포인트에서 도형·글자를 그대로 고칠 수 있는 파일이 받아집니다. (PPTX 변환 라이브러리는 CDN에서 한 번 받아오며, 막혀 있으면 SVG·PNG로 저장해 쓰세요.)
 2. **AI로 데이터 뽑기** — 제품설명서를 ChatGPT·Claude에 넣고 [`templates/architecture-diagrams.md`](templates/architecture-diagrams.md)의 **AI 프롬프트**를 붙여넣으면, 빌더가 읽는 JSON이 나옵니다. 그대로 **JSON 적용**에 넣으세요.
 3. **체크리스트로 마무리** — [`checklist/pre-evaluation-checklist.md`](checklist/pre-evaluation-checklist.md)를 열어 지금 답할 수 없는 항목만 표시합니다. 그 항목이 곧 첫 보완 사유가 됩니다.
-4. **접속이 안 된다면** — [`templates/test-env-diagram.md`](templates/test-env-diagram.md)로 망 구간·포트·계정을 정리합니다. 제품 구성도와 나란히 두면 "그림엔 있는데 접속이 안 되는" 상황을 줄일 수 있습니다.
+4. **일정부터 확인한다면** — [`tools/schedule-calculator.html`](tools/schedule-calculator.html)에 목표 인증서 수령일을 넣으면 입금·사전점검·체크리스트 제출 마일스톤이 날짜로 나옵니다. 사내 품의 기간만 우리 회사 값으로 바꿔 보세요.
+5. **접속이 안 된다면** — [`templates/test-env-diagram.md`](templates/test-env-diagram.md)로 망 구간·포트·계정을 정리합니다. 제품 구성도와 나란히 두면 "그림엔 있는데 접속이 안 되는" 상황을 줄일 수 있습니다.
 
 > `preview/`의 PNG는 렌더링 확인용입니다. 서버·도구에서 만든 이미지는 이모지 폰트가 없어 일부 아이콘이 네모(□)로 보일 수 있고, 브라우저로 보는 GitHub 화면에서는 대개 정상 표시됩니다. 원본은 항상 문서 안의 Mermaid 코드와 빌더의 JSON입니다.
 
@@ -140,7 +144,7 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 ## 라이선스 · 기여
 
 - **문서·템플릿·예시** (README, `checklist/`, `templates/`, `llms.txt`, `preview/` 설명) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 출처(저장소 링크)만 밝히면 복사·수정·재배포·상업적 이용이 모두 가능합니다. 전문: [`LICENSE-docs`](LICENSE-docs)
-- **도구 코드** ([`tools/diagram-builder.html`](tools/diagram-builder.html)) — [MIT](LICENSE). 자유롭게 사내 도구에 넣거나 고쳐 쓰세요.
+- **도구 코드** ([`tools/diagram-builder.html`](tools/diagram-builder.html), [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html), [`tools/schedule-calculator.html`](tools/schedule-calculator.html)) — [MIT](LICENSE). 자유롭게 사내 도구에 넣거나 고쳐 쓰세요.
 - 문서에 실린 제품명·모델명·IP·계정은 라이선스와 무관하게 **가상의 예시값**입니다. 실제 값으로 바꿔 쓰세요.
 - 오류 제보·개선 제안은 Issue로 남겨 주세요. 다만 **특정 기업의 사례, 내부 자료, 비공개 규정 원문은 받지 않습니다.** 재현 가능한 일반화 예시만 다룹니다.
 - 특정 인증기관의 평가 결과를 단정하는 내용, 다른 기관과의 비교·비방은 포함하지 않습니다.
