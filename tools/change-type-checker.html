@@ -179,7 +179,7 @@
   <section class="card">
     <h2>5. 다국어 지원 시험 (영문 성적서·인증서)</h2>
     <label class="check-item">
-      <input type="checkbox" id="multilingual" onchange="evaluate()" />
+      <input type="checkbox" id="multilingual" onchange="runChecker()" />
       <div>
         <div class="check-title">해외 수출용 다국어 지원 시험(영문 성적서·인증서)을 함께 신청합니다</div>
         <div class="check-desc">1개 이상 외국어(영어 포함) 완벽 지원 및 해당 언어 제품설명서·사용자취급설명서 필수 제출, 신청서 비고란에 "다국어 지원 시험 신청" 기입</div>
@@ -238,7 +238,7 @@ function renderList(containerId, items, group) {
   const el = document.getElementById(containerId);
   el.innerHTML = items.map(item => `
     <label class="check-item">
-      <input type="checkbox" data-group="${group}" value="${item.id}" onchange="evaluate()" />
+      <input type="checkbox" data-group="${group}" value="${item.id}" onchange="runChecker()" />
       <div>
         <div class="check-title">${item.title}</div>
         <div class="check-desc">${item.desc}</div>
@@ -251,7 +251,7 @@ function getChecked(group) {
   return Array.from(document.querySelectorAll(`input[data-group="${group}"]:checked`)).map(el => el.value);
 }
 
-function evaluate() {
+function runChecker() {
   const sameOrg = document.getElementById('sameOrg').value === 'yes';
   const prev = document.getElementById('prevCount').value;
   const reissue = getChecked('reissue');
@@ -396,15 +396,15 @@ function resetAll() {
   document.getElementById('sameOrg').value = 'yes';
   document.getElementById('prevCount').value = '0';
   document.getElementById('copyMsg').textContent = '';
-  evaluate();
+  runChecker();
 }
 
 renderList('reissueList', REISSUE_ITEMS, 'reissue');
 renderList('majorList', MAJOR_ITEMS, 'major');
 renderList('minorList', MINOR_ITEMS, 'minor');
-document.getElementById('sameOrg').addEventListener('change', evaluate);
-document.getElementById('prevCount').addEventListener('change', evaluate);
-evaluate();
+document.getElementById('sameOrg').addEventListener('change', runChecker);
+document.getElementById('prevCount').addEventListener('change', runChecker);
+runChecker();
 </script>
 </body>
 </html>
