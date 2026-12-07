@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GS인증 변경유형 자가 판정기 · 신규 vs 재인증(주요변경·부분변경)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 56px; }
+    header { margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    label.field { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .check-list { display: grid; gap: 8px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .check-item:hover { background: #f8fafc; }
+    .check-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+    .check-title { font-size: 14px; font-weight: 600; }
+    .check-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .result-box {
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .result-box.ok { background: var(--ok-soft); border-color: #bbf7d0; }
+    .result-box.warn { background: var(--warn-soft); border-color: #fde68a; }
+    .result-box.danger { background: var(--danger-soft); border-color: #fecaca; }
+    .result-box.info { background: var(--accent-soft); border-color: #bfdbfe; }
+    .result-title { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+    .result-meta { font-size: 13.5px; color: var(--muted); margin-bottom: 10px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--line);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button:hover { opacity: 0.92; }
+    .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">GS인증 04 · 비공식 자가 판정 도구 (로컬 처리 · 토큰 0원)</span>
+    <h1>GS인증 변경유형 자가 판정기</h1>
+    <p class="sub">고시 제2024-41호 및 KTL 공식 재인증 안내 기준으로, 이번 건이 신규인증·주요변경·부분변경·단순 재발급 중 어디에 해당하는지 1분 안에 점검합니다.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. 제품 및 기존 인증 기본 정보</h2>
+    <div class="grid-2">
+      <div>
+        <label class="field" for="prodName">제품명 (선택)</label>
+        <input id="prodName" type="text" placeholder="예: 스마트관제 플랫폼" />
+      </div>
+      <div>
+        <label class="field" for="prodVer">변경 후 버전 (선택)</label>
+        <input id="prodVer" type="text" placeholder="예: v1.2 (재인증 시 버전 변경 필수)" />
+      </div>
+      <div>
+        <label class="field" for="sameOrg">최초 인증기관과 동일한 기관에 신청하나요?</label>
+        <select id="sameOrg">
+          <option value="yes">예 (최초 인증받은 기관과 동일)</option>
+          <option value="no">아니오 (최초 신청이거나 다른 기관에 신청)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="prevCount">기존 재인증 누적 횟수 (이 제품 기준)</label>
+        <select id="prevCount">
+          <option value="0">0회 (아직 재인증 받은 적 없음)</option>
+          <option value="1_minor">1회 (이전 재인증은 부분변경)</option>
+          <option value="1_major">1회 (이전 재인증이 주요변경)</option>
+          <option value="2">2회 이상 (이미 재인증 2회 완료)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" onclick="document.getElementById('jsonIn').click()">공통 JSON 불러오기</button>
+      <input id="jsonIn" type="file" accept=".json" style="display:none" onchange="loadProfileJson(event)" />
+      <button type="button" onclick="resetAll()">선택 초기화</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 단순 기재 변경 · 인증서 재발급 사유 (기능/환경 변경 없음)</h2>
+    <div class="check-list" id="reissueList"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. 주요변경 해당 항목 (11개 · KTL 공식 안내 기준)</h2>
+    <div class="check-list" id="majorList"></div>
+  </section>
+
+  <section class="card">
+    <h2>4. 부분변경 해당 항목 (7개 · KTL 공식 안내 기준)</h2>
+    <div class="check-list" id="minorList"></div>
+  </section>
+
+  <section class="card">
+    <h2>5. 다국어 지원 시험 (영문 성적서·인증서)</h2>
+    <label class="check-item">
+      <input type="checkbox" id="multilingual" onchange="evaluate()" />
+      <div>
+        <div class="check-title">해외 수출용 다국어 지원 시험(영문 성적서·인증서)을 함께 신청합니다</div>
+        <div class="check-desc">1개 이상 외국어(영어 포함) 완벽 지원 및 해당 언어 제품설명서·사용자취급설명서 필수 제출, 신청서 비고란에 "다국어 지원 시험 신청" 기입</div>
+      </div>
+    </label>
+  </section>
+
+  <section id="resultBox" class="result-box info">
+    <div class="result-title" id="resTitle">항목을 선택하면 예상 판정 결과가 표시됩니다</div>
+    <div class="result-meta" id="resMeta"></div>
+    <div class="pill-row" id="resPills"></div>
+    <div id="resDetail" style="font-size:14px;"></div>
+    <div class="btn-row">
+      <button type="button" class="primary" onclick="copySummary()">결과 요약 복사 (사전상담/사내 보고용)</button>
+      <button type="button" onclick="exportProfileJson()">공통 JSON 저장</button>
+    </div>
+    <p class="note" id="copyMsg"></p>
+  </section>
+
+  <footer>
+    <strong>도구가 하지 않는 것</strong>: 본 도구는 공식 안내 항목을 빠르게 점검하기 위한 비공식 자가 진단 도구이며, 실제 재인증 가능 여부와 시험 범위는 인증기관의 변경영향분석서 검토 및 심의를 통해 확정됩니다. 입력 데이터는 브라우저 밖으로 전송되지 않습니다. · 공식 문의: <a href="https://ktlsw.kr/" target="_blank" rel="noopener">ktlsw.kr</a> / gs@ktl.re.kr
+  </footer>
+</div>
+
+<script>
+const REISSUE_ITEMS = [
+  { id: 'r1', title: '기업명 · 대표자 · 소재지 변경', desc: '제품 기능·환경 변화 없이 사업자 정보만 변경된 경우 (고시 §21)' },
+  { id: 'r2', title: '사업체 양도·양수 또는 분실·훼손 재발급', desc: '인증서 권리 승계 또는 분실·훼손으로 인한 재발급' }
+];
+
+const MAJOR_ITEMS = [
+  { id: 'M1', title: '1) 주요기능이 변경(잠재적 결함 수정 포함) · 삭제된 경우', desc: '제품의 핵심 목적 기능 수정/삭제' },
+  { id: 'M2', title: '2) 접근통제 기능이 추가 · 변경 · 삭제된 경우', desc: '로그인, 권한, 세션 제어 등 보안 접근통제 변경' },
+  { id: 'M3', title: '3) 통신구간 암호화 기능이 추가 · 변경 · 삭제된 경우', desc: '구성요소 간 또는 타 시스템 간 통신 암호화(TLS 등)' },
+  { id: 'M4', title: '4) 주요 데이터 저장 시 데이터 암호화 기능이 추가 · 변경 · 삭제된 경우', desc: 'DB·파일 등 저장 데이터 암호화 변경' },
+  { id: 'M5', title: '5) SW 운영환경이 완전히 다른 계열로 변경된 경우', desc: '예: Windows → Linux, MSSQL → Oracle' },
+  { id: 'M6', title: '6) 구성요소를 구현한 개발 언어가 변경된 경우', desc: '예: Java → Go, Python → Node.js' },
+  { id: 'M7', title: '7) 데이터 통신 포맷 · 프로토콜 또는 인터페이스가 변경된 경우', desc: '연계 규격, API 프로토콜 등 변경' },
+  { id: 'M8', title: '8) 제품 UI 전체 구조가 변경된 경우 (지원 언어 변경/추가 포함)', desc: '전체 메뉴/화면 구조 개편, 다국어 추가 등' },
+  { id: 'M9', title: '9) 성능 향상 · 아키텍처 변경 등의 이유로 제품이 변경된 경우', desc: '구조 개편, 엔진 교체 등' },
+  { id: 'M10', title: '10) 사용 중인 암호알고리즘이 추가 · 변경 · 삭제된 경우', desc: '암호 알고리즘 교체·추가' },
+  { id: 'M11', title: '11) 탑재 장비(어플라이언스) 모델·사양이 변경되거나 모델이 추가된 경우', desc: '하드웨어 일체형 장비 스펙 변경·모델 추가' }
+];
+
+const MINOR_ITEMS = [
+  { id: 'm1', title: '1) 주요기능 외 부가기능이 추가 · 변경(잠재적 결함 수정 포함) · 삭제된 경우', desc: '핵심 목적이 아닌 부가/편의 기능 변경' },
+  { id: 'm2', title: '2) 제품명 변경', desc: '단순 제품명 변경 (제품명만 변경 시 버전 변경 불필요)' },
+  { id: 'm3', title: '3) 제품 UI의 제품명 또는 회사명이 변경된 경우', desc: '화면 상 로고/상호/제품명 텍스트 변경' },
+  { id: 'm4', title: '4) 제품 UI 색상, 폰트 종류, 크기 등이 변경된 경우', desc: '시각적 스타일만 변경' },
+  { id: 'm5', title: '5) 제품 UI 중 메뉴명, 출력메시지 내용, 레이블명이 변경 · 삭제된 경우', desc: '단순 텍스트/라벨 수정' },
+  { id: 'm6', title: '6) 인증제품의 SW 운영환경(OS, 웹서버, DB, 라이브러리, 미들웨어 등) 변경 · 추가', desc: '동종 계열 내 버전 업·추가 등' },
+  { id: 'm7', title: '7) 인증제품의 HW 운영환경(주변 장치: 카메라, 센서 등) 변경 · 추가', desc: '연동 주변 장치 추가·변경' }
+];
+
+function renderList(containerId, items, group) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(item => `
+    <label class="check-item">
+      <input type="checkbox" data-group="${group}" value="${item.id}" onchange="evaluate()" />
+      <div>
+        <div class="check-title">${item.title}</div>
+        <div class="check-desc">${item.desc}</div>
+      </div>
+    </label>
+  `).join('');
+}
+
+function getChecked(group) {
+  return Array.from(document.querySelectorAll(`input[data-group="${group}"]:checked`)).map(el => el.value);
+}
+
+function evaluate() {
+  const sameOrg = document.getElementById('sameOrg').value === 'yes';
+  const prev = document.getElementById('prevCount').value;
+  const reissue = getChecked('reissue');
+  const major = getChecked('major');
+  const minor = getChecked('minor');
+  const multi = document.getElementById('multilingual').checked;
+  const totalItems = major.length + minor.length;
+
+  const box = document.getElementById('resultBox');
+  const title = document.getElementById('resTitle');
+  const meta = document.getElementById('resMeta');
+  const pills = document.getElementById('resPills');
+  const detail = document.getElementById('resDetail');
+
+  pills.innerHTML = `
+    <span class="pill">주요변경 ${major.length}개</span>
+    <span class="pill">부분변경 ${minor.length}개</span>
+    <span class="pill">총 기준항목 ${totalItems}개 / 3개 이하</span>
+    ${multi ? '<span class="pill">다국어 지원 시험 포함</span>' : ''}
+  `;
+
+  if (totalItems === 0 && reissue.length === 0) {
+    box.className = 'result-box info';
+    title.textContent = '항목을 선택하면 예상 판정 결과가 표시됩니다';
+    meta.textContent = '해당하는 변경 항목에 체크해 주세요.';
+    detail.innerHTML = '';
+    return;
+  }
+
+  if (totalItems === 0 && reissue.length > 0) {
+    box.className = 'result-box ok';
+    title.textContent = '예상 경로: 인증서 재발급 (시험 없음 · 고시 §21)';
+    meta.textContent = '기능이나 운영환경 변경 없이 단순 기재 사항만 바뀐 경우입니다.';
+    detail.innerHTML = '<ul><li>최초 인증기관에 변경 증빙서류 및 재발급 신청서 제출</li><li>기존 인증서는 회수 후 정정 재발급</li></ul>';
+    return;
+  }
+
+  // 재인증 불가 사유 점검
+  const blockers = [];
+  if (!sameOrg) blockers.push('최초 인증기관과 다른 기관이거나 최초 신청입니다.');
+  if (prev === '2') blockers.push('이미 재인증 누적 횟수(최대 2회)를 모두 사용했습니다.');
+  if (prev === '1_major' && major.length > 0) blockers.push('이미 주요변경을 1회 진행하여 추가 주요변경이 불가합니다(부분변경만 가능).');
+  if (totalItems > 3) blockers.push(`선택한 기준항목이 총 ${totalItems}개로, 재인증 상한(3개 이하)을 초과했습니다.`);
+
+  if (blockers.length > 0) {
+    box.className = 'result-box danger';
+    title.textContent = '예상 경로: 신규인증 대상 (재인증 요건 초과)';
+    meta.textContent = '간소화된 시험평가(재인증) 전제 조건에 맞지 않아 신규인증 절차가 필요합니다.';
+    detail.innerHTML = `<ul>${blockers.map(b => `<li>${b}</li>`).join('')}</ul><p>준비: 견적의뢰서, 제품설명서, 사용자취급설명서, 사업자등록증 등 신규 구비서류 준비 (2~3회차 가이드 참고)</p>`;
+    return;
+  }
+
+  if (major.length > 0) {
+    box.className = 'result-box warn';
+    title.textContent = '예상 경로: 주요변경 재인증 (간소화된 시험평가)';
+    meta.textContent = `주요변경 ${major.length}건 + 부분변경 ${minor.length}건 (총 ${totalItems}개 항목, 기준 충족)`;
+    detail.innerHTML = `
+      <ul>
+        <li><strong>주의</strong>: 주요변경은 제품당 <strong>최대 1회</strong>만 가능하며, 인증서 버전이 반드시 변경되어야 합니다.</li>
+        <li><strong>준비 서류</strong>: 변경영향분석서(FP541-29-01), 견적의뢰서(FP541-52-18), 재인증 자가점검 체크리스트, 수정된 제품·사용자설명서</li>
+        ${multi ? '<li><strong>다국어 시험</strong>: 해당 외국어 설명서 2종 필수 제출 및 신청서 비고란에 "다국어 지원 시험 신청" 기입</li>' : ''}
+      </ul>`;
+  } else {
+    box.className = 'result-box ok';
+    title.textContent = '예상 경로: 부분변경 재인증 (간소화된 시험평가)';
+    meta.textContent = `부분변경 ${minor.length}건 (총 ${totalItems}개 항목, 기준 충족)`;
+    detail.innerHTML = `
+      <ul>
+        <li>경미한 변경 중심으로 간소화된 시험평가를 진행합니다. (단, 단순 제품명 변경 외에는 버전 변경 필수)</li>
+        <li><strong>준비 서류</strong>: 변경영향분석서(FP541-29-01), 견적의뢰서(FP541-52-18), 재인증 자가점검 체크리스트, 수정된 제품·사용자설명서</li>
+        ${multi ? '<li><strong>다국어 시험</strong>: 해당 외국어 설명서 2종 필수 제출 및 신청서 비고란에 "다국어 지원 시험 신청" 기입</li>' : ''}
+      </ul>`;
+  }
+}
+
+function copySummary() {
+  const name = document.getElementById('prodName').value.trim() || '(제품명 미입력)';
+  const ver = document.getElementById('prodVer').value.trim() || '(버전 미입력)';
+  const title = document.getElementById('resTitle').textContent;
+  const meta = document.getElementById('resMeta').textContent;
+  const major = getChecked('major');
+  const minor = getChecked('minor');
+  const reissue = getChecked('reissue');
+  const multi = document.getElementById('multilingual').checked ? '예' : '아니오';
+
+  const text = `[GS인증 변경유형 자가 점검 요약]
+- 제품/버전: ${name} / ${ver}
+- 판정 결과: ${title}
+- 요약: ${meta}
+- 선택 항목: 주요변경(${major.join(', ') || '없음'}) / 부분변경(${minor.join(', ') || '없음'}) / 재발급(${reissue.join(', ') || '없음'})
+- 다국어 지원 시험: ${multi}
+※ 본 결과는 비공식 자가 점검 요약이며, 최종 판단은 KTL(gs@ktl.re.kr) 사전상담 및 변경영향분석서 검토 결과에 따릅니다.`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copyMsg').textContent = '요약 텍스트를 클립보드에 복사했습니다.';
+  }).catch(() => {
+    document.getElementById('copyMsg').textContent = '복사에 실패했습니다. 브라우저 권한을 확인해 주세요.';
+  });
+}
+
+function loadProfileJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const p = data.product || data;
+      if (p.name || p.productName) document.getElementById('prodName').value = p.name || p.productName;
+      if (p.version) document.getElementById('prodVer').value = p.version;
+      document.getElementById('copyMsg').textContent = '공통 JSON에서 제품명·버전을 불러왔습니다.';
+    } catch {
+      document.getElementById('copyMsg').textContent = 'JSON 형식을 읽을 수 없습니다.';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportProfileJson() {
+  const data = {
+    product: {
+      name: document.getElementById('prodName').value.trim() || 'Sample Product',
+      version: document.getElementById('prodVer').value.trim() || 'v1.0'
+    },
+    changeAssessment: {
+      result: document.getElementById('resTitle').textContent,
+      major: getChecked('major'),
+      minor: getChecked('minor'),
+      reissue: getChecked('reissue'),
+      multilingual: document.getElementById('multilingual').checked
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gs-change-assessment.json';
+  a.click();
+}
+
+function resetAll() {
+  document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+  document.getElementById('sameOrg').value = 'yes';
+  document.getElementById('prevCount').value = '0';
+  document.getElementById('copyMsg').textContent = '';
+  evaluate();
+}
+
+renderList('reissueList', REISSUE_ITEMS, 'reissue');
+renderList('majorList', MAJOR_ITEMS, 'major');
+renderList('minorList', MINOR_ITEMS, 'minor');
+document.getElementById('sameOrg').addEventListener('change', evaluate);
+document.getElementById('prevCount').addEventListener('change', evaluate);
+evaluate();
+</script>
+</body>
+</html>

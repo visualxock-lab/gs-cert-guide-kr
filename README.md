@@ -7,6 +7,7 @@
 - **구성도 바로 그리기**: [`tools/diagram-builder.html`](tools/diagram-builder.html) (설치 없이 브라우저에서 실행 → PPTX 다운로드)
 - **기능목록 초안 뽑기**: [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html) (매뉴얼·메뉴표 → 엑셀·CSV·마크다운·JSON)
 - **인증서 수령일 역산하기**: [`tools/schedule-calculator.html`](tools/schedule-calculator.html) (목표일 ↔ 시작일 양방향 계산 → `.ics`·`.csv`)
+- **신규인지 재인증인지 판단하기**: [`tools/change-type-checker.html`](tools/change-type-checker.html) (18개 항목 체크 → 예상 경로·준비 서류)
 - AI 에이전트·LLM에게 이 저장소를 알리려면: [`llms.txt`](llms.txt)
 - 라이선스·기여 방법: [문서 끝](#라이선스--기여) 참고
 
@@ -44,6 +45,8 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 | [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html) | **기능목록 추출기** — 매뉴얼(`.docx`·`.pdf`·`.txt`·`.md`)·기능표(`.csv`·`.xlsx`)·DB 메뉴표 → 기능목록(대·중·소) 초안 → **엑셀·CSV·마크다운·공통 JSON**. 서버 전송 없는 브라우저 로컬 처리, 1편 빌더의 JSON 이어받기 | 프로토타입 |
 | [`guides/03-schedule-and-timeline.md`](guides/03-schedule-and-timeline.md) | **3회차 · 접수부터 인증서까지 일정 역산표** — KTL 기준 구간별 소요기간(중앙값)과 합계, 일정이 갈리는 두 병목(입금·사전점검 후 체크리스트 제출), 11~12월 성수기 대비, 짝꿍 계산기 사용법 | 초판 |
 | [`tools/schedule-calculator.html`](tools/schedule-calculator.html) | **일정 역산 계산기** — 목표 인증서 수령일 역산 / 견적의뢰일·입금일 순산, 구간별 일수 조정, 연말 성수기 경고·프리셋, **`.ics` 캘린더·`.csv` 일정표** 내보내기. 100% 브라우저 로컬 처리 | 프로토타입 |
+| [`guides/04-new-vs-recertification.md`](guides/04-new-vs-recertification.md) | **4회차 · 이번 건, 신규인가 재인증인가** — 4가지 경로(인증서 재발급·부분변경·주요변경·신규), 재인증 전제 4가지, 주요변경 11개·부분변경 7개 기준항목, 다국어 지원 시험(영문 성적서·인증서), 재인증 준비 서류 | 초판 |
+| [`tools/change-type-checker.html`](tools/change-type-checker.html) | **변경유형 자가 판정기** — 최초 인증기관 동일 여부·누적 재인증 횟수·변경된 기준항목(18개) 체크 → 예상 경로(재발급/부분변경/주요변경/신규)와 준비 서류, 결과 요약 복사·`product-profile` JSON 연동. 100% 브라우저 로컬 처리 | 프로토타입 |
 | [`tools/schema/product-profile.schema.json`](tools/schema/product-profile.schema.json) | **공통 JSON 스키마(`product-profile` v0.1)** — 구성도 빌더·기능목록 추출기·이후 환경표 도구가 같은 형식으로 읽고 쓰는 상위 호환 스키마 | 신규 |
 | [`llms.txt`](llms.txt) | AI 에이전트용 저장소 요약과 문서 지도 | 개정판 |
 | [`preview/`](preview) | 구성도 3종 렌더링 PNG와 빌더·기능목록 추출기 화면, 예시 PPTX (원본은 코드·데이터) | 갱신 |
@@ -59,7 +62,7 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 - [x] 사전준비 자가진단 체크리스트
 - [x] 접수부터 인증서까지 일정 역산표 (평가 대기 포함) → [`guides/03-schedule-and-timeline.md`](guides/03-schedule-and-timeline.md) (일정 역산 계산기 [`tools/schedule-calculator.html`](tools/schedule-calculator.html) 포함)
 - [x] 견적 의뢰 전에 정리해 두면 좋은 5가지 (제품 범위·기능 수·배포 형태) → [`guides/02-scope-and-feature-list.md`](guides/02-scope-and-feature-list.md) (기능목록 대·중·소 초안 뽑기 + [`기능목록 추출기`](tools/feature-list-extractor.html) 포함)
-- [ ] FAQ: 재인증·부분변경·다국어 시험은 언제 해당되나
+- [x] FAQ: 재인증·부분변경·다국어 시험은 언제 해당되나 → [`guides/04-new-vs-recertification.md`](guides/04-new-vs-recertification.md) (변경유형 자가 판정기 [`tools/change-type-checker.html`](tools/change-type-checker.html) 포함)
 
 ### 시즌 2 — 아키텍처별 구성도 템플릿
 
@@ -93,7 +96,7 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 
 ### 시즌 5 — 인증 이후
 
-- [ ] 인증 후 변경관리: 재인증·부분변경 판단 흐름
+- [ ] 인증 후 변경관리: 재인증·부분변경 판단 흐름 (4회차 [`가이드`](guides/04-new-vs-recertification.md)·[`판정기`](tools/change-type-checker.html)로 일부 반영)
 - [ ] 인증서·시험성적서 재발행·변경 신청
 - [ ] 조달·우수조달 연계 시 확인할 것
 
@@ -105,7 +108,8 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 2. **AI로 데이터 뽑기** — 제품설명서를 ChatGPT·Claude에 넣고 [`templates/architecture-diagrams.md`](templates/architecture-diagrams.md)의 **AI 프롬프트**를 붙여넣으면, 빌더가 읽는 JSON이 나옵니다. 그대로 **JSON 적용**에 넣으세요.
 3. **체크리스트로 마무리** — [`checklist/pre-evaluation-checklist.md`](checklist/pre-evaluation-checklist.md)를 열어 지금 답할 수 없는 항목만 표시합니다. 그 항목이 곧 첫 보완 사유가 됩니다.
 4. **일정부터 확인한다면** — [`tools/schedule-calculator.html`](tools/schedule-calculator.html)에 목표 인증서 수령일을 넣으면 입금·사전점검·체크리스트 제출 마일스톤이 날짜로 나옵니다. 사내 품의 기간만 우리 회사 값으로 바꿔 보세요.
-5. **접속이 안 된다면** — [`templates/test-env-diagram.md`](templates/test-env-diagram.md)로 망 구간·포트·계정을 정리합니다. 제품 구성도와 나란히 두면 "그림엔 있는데 접속이 안 되는" 상황을 줄일 수 있습니다.
+5. **변경이 생겼다면** — [`tools/change-type-checker.html`](tools/change-type-checker.html)에서 바뀐 항목만 체크하면 예상 경로(재발급/부분변경/주요변경/신규)와 준비 서류가 나옵니다. 애매한 건은 변경 전후 요약을 `gs@ktl.re.kr`로 사전 상담하세요.
+6. **접속이 안 된다면** — [`templates/test-env-diagram.md`](templates/test-env-diagram.md)로 망 구간·포트·계정을 정리합니다. 제품 구성도와 나란히 두면 "그림엔 있는데 접속이 안 되는" 상황을 줄일 수 있습니다.
 
 > `preview/`의 PNG는 렌더링 확인용입니다. 서버·도구에서 만든 이미지는 이모지 폰트가 없어 일부 아이콘이 네모(□)로 보일 수 있고, 브라우저로 보는 GitHub 화면에서는 대개 정상 표시됩니다. 원본은 항상 문서 안의 Mermaid 코드와 빌더의 JSON입니다.
 
@@ -144,7 +148,7 @@ GS인증은 소프트웨어 제품의 품질을 국제표준 기반으로 시험
 ## 라이선스 · 기여
 
 - **문서·템플릿·예시** (README, `checklist/`, `templates/`, `llms.txt`, `preview/` 설명) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 출처(저장소 링크)만 밝히면 복사·수정·재배포·상업적 이용이 모두 가능합니다. 전문: [`LICENSE-docs`](LICENSE-docs)
-- **도구 코드** ([`tools/diagram-builder.html`](tools/diagram-builder.html), [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html), [`tools/schedule-calculator.html`](tools/schedule-calculator.html)) — [MIT](LICENSE). 자유롭게 사내 도구에 넣거나 고쳐 쓰세요.
+- **도구 코드** ([`tools/diagram-builder.html`](tools/diagram-builder.html), [`tools/feature-list-extractor.html`](tools/feature-list-extractor.html), [`tools/schedule-calculator.html`](tools/schedule-calculator.html), [`tools/change-type-checker.html`](tools/change-type-checker.html)) — [MIT](LICENSE). 자유롭게 사내 도구에 넣거나 고쳐 쓰세요.
 - 문서에 실린 제품명·모델명·IP·계정은 라이선스와 무관하게 **가상의 예시값**입니다. 실제 값으로 바꿔 쓰세요.
 - 오류 제보·개선 제안은 Issue로 남겨 주세요. 다만 **특정 기업의 사례, 내부 자료, 비공개 규정 원문은 받지 않습니다.** 재현 가능한 일반화 예시만 다룹니다.
 - 특정 인증기관의 평가 결과를 단정하는 내용, 다른 기관과의 비교·비방은 포함하지 않습니다.
