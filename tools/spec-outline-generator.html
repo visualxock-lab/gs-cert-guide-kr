@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GS인증 제품설명서 목차·빈 양식 생성기 (고시 제10조 대응)</title>
+<style>
+  :root{
+    --bg:#f8fafc; --card:#ffffff; --line:#e2e8f0; --text:#0f172a; --muted:#475569;
+    --accent:#2563eb; --accent-soft:#eff6ff; --warn:#b45309; --warn-soft:#fffbeb;
+    --ok:#15803d; --ok-soft:#f0fdf4; --na:#64748b; --na-soft:#f1f5f9;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 56px;}
+  header{margin-bottom:20px;}
+  .badge{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:8px;}
+  h1{font-size:24px;margin:0 0 6px;}
+  .sub{color:var(--muted);font-size:14px;margin:0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;}
+  .card h2{font-size:17px;margin:0 0 4px;}
+  .card .card-note{font-size:12.5px;color:var(--muted);margin:0 0 14px;}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+  label.field{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--muted);}
+  input[type="text"],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;font-family:inherit;}
+  textarea{resize:vertical;line-height:1.5;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  button{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  button:hover{opacity:.92;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+  .chip{font-size:12px;background:var(--accent-soft);color:var(--accent);border:1px solid #bfdbfe;border-radius:999px;padding:3px 9px;font-weight:600;}
+  .chip.muted{background:var(--na-soft);color:var(--na);border-color:var(--line);}
+  .chapter{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;}
+  .chapter:first-child{border-top:none;padding-top:0;margin-top:0;}
+  .chapter h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ch-no{font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;}
+  .ch-count{font-size:12px;color:var(--muted);font-weight:500;}
+  .empty-note{font-size:12.5px;color:var(--muted);margin:0 0 6px;}
+  .row{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;background:#fff;}
+  .row.is-na{background:var(--na-soft);border-style:dashed;}
+  .row-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+  .code{font-size:12px;font-weight:700;color:var(--muted);background:#f1f5f9;border:1px solid var(--line);border-radius:6px;padding:2px 7px;}
+  .badge-mini{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;}
+  .badge-mini.must{background:var(--warn-soft);color:var(--warn);border:1px solid #fde68a;}
+  .badge-mini.cond{background:var(--accent-soft);color:var(--accent);border:1px solid #bfdbfe;}
+  .label{font-size:14px;font-weight:700;}
+  .hintchip{font-size:11.5px;color:var(--warn);background:var(--warn-soft);border:1px solid #fde68a;border-radius:999px;padding:2px 8px;}
+  .official{margin:2px 0 4px;font-size:12.5px;color:var(--muted);}
+  .hint{margin:0 0 8px;font-size:12.5px;color:#334155;}
+  .hint::before{content:"↳ ";color:var(--accent);font-weight:700;}
+  .row-fields{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;align-items:start;}
+  @media (max-width:720px){ .row-fields{grid-template-columns:1fr;} }
+  .na-box{display:flex;flex-direction:column;gap:6px;}
+  .na-toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted);}
+  .na-toggle input{width:15px;height:15px;accent-color:var(--na);}
+  .na-box input[disabled]{background:#f8fafc;color:#94a3b8;}
+  .summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+  .pill{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .tabs button{padding:7px 12px;font-size:13px;}
+  .tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  pre.preview{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-size:12.5px;line-height:1.6;overflow:auto;max-height:520px;white-space:pre-wrap;word-break:break-word;}
+  .msg{font-size:13px;color:var(--ok);margin-top:10px;min-height:18px;}
+  .msg.err{color:#b91c1c;}
+  footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);}
+  footer ul{margin:8px 0 0;padding-left:18px;}
+  footer li{margin-bottom:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge">GS인증 05 · 비공식 목차 생성 도구 (로컬 처리 · LLM 토큰 0원)</span>
+    <h1>제품설명서 목차 · 빈 양식 생성기</h1>
+    <p class="sub">과학기술정보통신부고시 제2024-41호 「소프트웨어 품질인증 운영에 관한 지침」 제10조(제품설명서 품질인증 기준)의 26칸을, 제품 유형에 맞춰 목차와 빈 표로 전개합니다.</p>
+  </header>
+
+  <!-- L1: 입력 -->
+  <section class="card">
+    <h2>1. 제품 정보 <span class="chip muted">L1 · 브라우저에서만 처리</span></h2>
+    <p class="card-note">값을 바꾸면 아래 목차의 빈칸 일부가 자동으로 채워집니다. 입력값은 서버로 전송되지 않습니다.</p>
+    <div class="grid-2">
+      <div>
+        <label class="field" for="pType">제품 유형</label>
+        <select id="pType">
+          <option value="web">웹 (서버 설치형)</option>
+          <option value="app">모바일 앱 (스토어 배포)</option>
+          <option value="device">장비 탑재형 (어플라이언스)</option>
+          <option value="api">API · 연계 모듈</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="pName">제품명 (공식 표기)</label>
+        <input id="pName" type="text" placeholder="예: ○○ 스마트 설비관리 시스템" />
+      </div>
+      <div>
+        <label class="field" for="pVer">버전</label>
+        <input id="pVer" type="text" placeholder="예: V1.0" />
+      </div>
+      <div>
+        <label class="field" for="pVendor">공급자명 (선택)</label>
+        <input id="pVendor" type="text" placeholder="예: ○○소프트" />
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="field" for="pComp">구성요소 (한 줄에 하나 · 이름 | 종류 | OS 또는 모델)</label>
+      <textarea id="pComp" rows="3" placeholder="업무 서버 | server | Ubuntu 22.04 LTS&#10;DB 서버 | db | PostgreSQL 15&#10;관리자 PC | pc | Windows 11 / Chrome"></textarea>
+    </div>
+    <div id="typeChips" class="chip-row"></div>
+    <div class="btn-row">
+      <button type="button" onclick="document.getElementById('jsonIn').click()">공통 JSON 불러오기</button>
+      <input id="jsonIn" type="file" accept=".json,application/json" style="display:none" onchange="loadProfileJson(event)" />
+      <button type="button" onclick="resetInputs()">입력 초기화</button>
+    </div>
+  </section>
+
+  <!-- 목차 / 빈 양식 -->
+  <section class="card">
+    <h2>2. 목차와 빈 양식 <span class="chip muted">고시 제10조 ①~⑩ → 10장</span></h2>
+    <p class="card-note">조항을 읽는 순서(장)로 묶었습니다. 요구 문구는 고시 원문(제10조 각 항·호)을 그대로 옮겼고, 아래 회색 힌트는 작성 요령입니다.</p>
+    <div class="summary" id="summary"></div>
+    <div id="outline"></div>
+  </section>
+
+  <!-- L3: 출력 -->
+  <section class="card">
+    <h2>3. 복사 · 내려받기 <span class="chip muted">L2 프롬프트 · L3 표 변환</span></h2>
+    <p class="card-note">한글·워드는 “표 복사”를 눌러 바로 붙여넣으면 표로 들어갑니다. 프롬프트는 본인 회사 LLM 계정에 붙여 넣어 사용하세요(우리 쪽 호출 없음).</p>
+    <div class="btn-row">
+      <button type="button" class="primary" onclick="copyHtmlTable()">표 복사 (한글·워드)</button>
+      <button type="button" onclick="copyMarkdown()">마크다운 복사</button>
+      <button type="button" onclick="copyOutline()">목차만 복사</button>
+      <button type="button" onclick="copyPrompt()">초안 보강 프롬프트 복사</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" onclick="downloadMarkdown()">.md 내려받기</button>
+      <button type="button" onclick="exportJson()">JSON 저장</button>
+      <button type="button" onclick="printPage()">인쇄 / PDF</button>
+    </div>
+    <div class="tabs" style="margin-top:14px;">
+      <button type="button" id="tabOutline" class="active" onclick="showTab('outline')">목차 미리보기</button>
+      <button type="button" id="tabTable" onclick="showTab('table')">표 미리보기</button>
+      <button type="button" id="tabPrompt" onclick="showTab('prompt')">프롬프트 미리보기</button>
+    </div>
+    <pre class="preview" id="preview"></pre>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <footer>
+    <strong>도구가 하지 않는 것</strong>
+    <ul>
+      <li>인증 <strong>적합·부적합을 판정하지 않습니다.</strong> 출력은 항상 초안입니다.</li>
+      <li>인증 <strong>범위를 단정하지 않습니다.</strong> 범위 판단은 인증기관 확인 사항입니다.</li>
+      <li><strong>공식 기준을 대체하지 않습니다.</strong> 고시·기관 안내·교부 체크리스트가 우선합니다.</li>
+      <li>업체 자료를 <strong>수집·전송하지 않습니다.</strong> 모든 처리는 브라우저 로컬에서만 이뤄집니다.</li>
+      <li>화면의 예시는 모두 <strong>가상값</strong>입니다. 실제 IP·계정·고객사명은 마스킹 후 사용하세요.</li>
+    </ul>
+    <p style="margin-top:10px;">공식 문의: <a href="https://ktlsw.kr/" target="_blank" rel="noopener">ktlsw.kr</a> / gs@ktl.re.kr · 비공식 도구이며 KTL과 무관합니다.</p>
+  </footer>
+</div>
+
+<script>
+/* ---------- 1. 데이터: 고시 제10조(제품설명서 품질인증 기준) 원문 ---------- */
+const CHAPTERS = [
+  { no: 1, title: '표지 · 문서 정보' },
+  { no: 2, title: '개요 — 용도와 적용 범위' },
+  { no: 3, title: '시스템 구성 · 운영 조건' },
+  { no: 4, title: '기능 개요와 제약사항' },
+  { no: 5, title: '사용 환경과 인터페이스' },
+  { no: 6, title: '보안 · 접근통제' },
+  { no: 7, title: '신뢰성 — 백업 · 복구' },
+  { no: 8, title: '유지보수 · 변경' },
+  { no: 9, title: '설치 · 배포' },
+  { no: 10, title: '부록 — 용어 · 개정 이력' }
+];
+
+const ITEMS = [
+  { code:'①', chapter:1, cond:false, label:'문서 전체의 일관성 · 확인 가능성 · 정확성',
+    text:'제품설명서 내용이 일관성 있게 기술되어야 하고, 제품설명서의 내용은 인증기관의 장이 확인 가능하고 정확하여야 한다.',
+    hint:'제품명·버전·용어 표기를 문서 전체에서 통일합니다. 확인할 수 없는 홍보성 표현은 뺍니다. 이 항은 특정 장이 아니라 문서 전체에 적용됩니다.', naOften:[] },
+
+  { code:'②-1', chapter:1, cond:false, label:'소프트웨어 명칭 · 버전',
+    text:'소프트웨어 명칭, 버전 등 소프트웨어 제품을 식별할 수 있는 정보',
+    hint:'인증서·성적서·체크리스트와 같은 문자열로 적습니다(띄어쓰기·대소문자·버전 표기까지).', naOften:[] },
+  { code:'②-2', chapter:1, cond:false, label:'공급자 정보',
+    text:'공급자명, 공급자주소, 웹사이트 등의 공급자 정보',
+    hint:'제조자와 공급자가 다르면 구분해 적습니다.', naOften:[] },
+  { code:'②-6', chapter:1, cond:false, label:'제품설명서의 식별자',
+    text:'제품설명서의 식별자',
+    hint:'문서명·문서 버전·발행일처럼 문서 자체를 식별하는 값. 부록의 개정 이력과 연결합니다.', naOften:[] },
+
+  { code:'②-7', chapter:2, cond:false, label:'제품의 용도',
+    text:'소프트웨어 제품의 용도',
+    hint:'누가 어떤 업무에 쓰는 제품인지 두어 문장으로 적습니다.', naOften:[] },
+  { code:'②-4', chapter:2, cond:false, label:'수행 가능한 작업 · 서비스',
+    text:'소프트웨어 제품으로 수행할 수 있는 작업 및 서비스',
+    hint:'기능목록(2회차)의 대분류 수준으로 먼저 요약하고, 4장 기능 개요로 이어집니다.', naOften:[] },
+  { code:'②-8', chapter:2, cond:true, label:'적용한 표준 · 권고안',
+    text:'소프트웨어 제품 개발 시 적용한 표준, 권고안 등이 있을 경우 이에 대한 내용',
+    hint:'적용한 표준이 있으면 그 내용을, 없으면 없다는 사실과 사유를 적습니다.', naOften:[] },
+
+  { code:'④', chapter:3, cond:false, label:'성능효율성 — 시스템 구성 · 자원 조건',
+    text:'성능효율성과 관련된 시스템 구성, 자원 등에 대한 조건을 기술하고, 시스템 용량 정보를 포함할 수 있다.',
+    hint:'CPU·메모리·디스크 등 자원 조건과 최대 동시 사용자·응답시간 같은 용량 정보. 적은 수치는 성능 평가의 목표로 쓰일 수 있으므로(제12조②1) 실측 근거가 있는 값만 적습니다.', naOften:[] },
+  { code:'⑤', chapter:3, cond:false, label:'호환성 — 의존 SW · HW 정보',
+    text:'실행 소프트웨어가 특정 소프트웨어 및 하드웨어에 의존적인 경우, 이에 대한 정보를 기술하여야 한다.',
+    hint:'OS·브라우저·DBMS·장비 모델 등. 1회차 구성도(components)와 같은 값으로 적습니다.', naOften:[] },
+
+  { code:'③-1', chapter:4, cond:false, label:'사용자가 실행 가능한 기능 개요',
+    text:'사용자가 실행 가능한 기능에 대한 개요',
+    hint:'기능목록의 순서와 이름을 그대로. “화면 1개 = 기능 1개” 기준을 유지합니다.', naOften:[] },
+  { code:'③-2', chapter:4, cond:false, label:'제약사항 (입력값 범위 · 최대 레코드 수 등)',
+    text:'입력값 범위, 최대 레코드 수 등의 사용자가 접할 수 있는 제약사항',
+    hint:'입력 길이·허용 형식·최대 건수·최대 파일 크기 등. ④의 수치와 같은 단위로 적습니다.', naOften:[] },
+  { code:'③-4', chapter:4, cond:true, label:'실행 소프트웨어 컴포넌트의 옵션 · 버전',
+    text:'실행 소프트웨어 컴포넌트의 옵션이나 버전이 있는 경우 이에 대한 내용',
+    hint:'모듈·플러그인·옵션 구성이 있으면 각 버전을. 구성도에 올린 구성요소와 대응시킵니다.', naOften:[] },
+
+  { code:'⑥-1', chapter:5, cond:false, label:'사용자 인터페이스 유형',
+    text:'명령어 기반, 메뉴 기반 등 사용자 인터페이스 유형',
+    hint:'메뉴 기반·명령어 기반·터치 기반 등. UI가 없는 API 제품은 사유를 남기고 제외합니다.', naOften:['api','device'] },
+  { code:'⑥-2', chapter:5, cond:true, label:'사용에 필요한 사전 지식',
+    text:'기술적 영역에 관한 지식, 운영체계에 대한 지식 등 실행 소프트웨어 사용에 필요한 사전 지식이 요구될 경우 이에 대한 내용',
+    hint:'요구되는 지식 수준(예: OS 기초, DB 이해)을 적습니다.', naOften:[] },
+  { code:'⑥-3', chapter:5, cond:true, label:'사용자 오류 방지 기능',
+    text:'사용자 오류 방지를 위한 기능이 포함된 경우 이에 대한 내용',
+    hint:'입력 검증·확인 대화상자·되돌리기 등.', naOften:['api'] },
+  { code:'⑥-4', chapter:5, cond:true, label:'저작권 침해 기술적 방지 장치',
+    text:'저작권 침해에 대한 기술적인 방지 장치가 있는 경우 이에 대한 내용',
+    hint:'DRM·워터마크 등이 있으면 그 방식을. 없으면 없다는 사실을 적습니다.', naOften:['api','device'] },
+  { code:'⑥-5', chapter:5, cond:true, label:'한글 외 다른 언어 지원',
+    text:'한글 외 다른 언어를 지원하는 경우 이에 대한 내용',
+    hint:'지원 언어 목록과 전환 방법. 다국어 지원 시험(4회차) 신청 범위와 같아야 합니다.', naOften:[] },
+
+  { code:'③-3', chapter:6, cond:true, label:'비인가자 접근 방지 기능',
+    text:'실행 소프트웨어 및 데이터에 대한 비인가자 접근 방지 기능이 제공되는 경우 이에 대한 내용',
+    hint:'로그인·권한·세션 통제 방식. ⑧ 보안성 서술과 이어집니다.', naOften:[] },
+  { code:'⑧', chapter:6, cond:false, label:'보안성 — 암호화 · 인증 방법',
+    text:'데이터 암호화, 사용자 인증 방법 등에 대한 정보를 명시할 수 있다.',
+    hint:'임의 조항이지만, 적용 중인 암호화·인증 방식을 적어 두면 문서 간 정합성에 유리합니다.', naOften:[] },
+
+  { code:'⑦-1', chapter:7, cond:true, label:'에러 발생 시 운영 방법',
+    text:'에러 발생 시에도 실행 소프트웨어를 운영할 수 있는 방법이 제공되는 경우 이에 대한 내용',
+    hint:'우회·재시작·복구 절차. 사용자취급설명서와 겹치면 짝 문서를 참조로 안내합니다.', naOften:['api'] },
+  { code:'⑦-2', chapter:7, cond:true, label:'데이터 저장 · 복구 절차',
+    text:'데이터 저장 및 복구 기능을 포함하는 경우, 데이터 저장 및 복구 절차',
+    hint:'백업 주기·보관 위치·복구 순서.', naOften:[] },
+
+  { code:'②-3', chapter:8, cond:false, label:'제품 운영 지원 여부',
+    text:'소프트웨어 제품 운영 지원 여부',
+    hint:'지원 기간·지원 채널·지원 방식(원격/방문).', naOften:[] },
+  { code:'②-5', chapter:8, cond:false, label:'유지보수 제공 여부 · 내용',
+    text:'유지보수 제공 여부 및 유지보수 내용',
+    hint:'무상/유상, 범위, 접수 창구.', naOften:[] },
+  { code:'⑨-1', chapter:8, cond:true, label:'유지보수 지원 기능',
+    text:'실행 소프트웨어 유지보수를 지원하기 위한 기능을 제공하는 경우 이에 대한 내용',
+    hint:'로그·진단·업데이트 기능 등.', naOften:[] },
+  { code:'⑨-2', chapter:8, cond:true, label:'변경 절차 정보',
+    text:'실행 소프트웨어를 변경할 수 있는 경우, 변경 절차 등의 정보',
+    hint:'패치·업데이트 절차와 버전 관리 방법.', naOften:[] },
+
+  { code:'⑩', chapter:9, cond:false, label:'이식성 — 구성 · 설치 절차',
+    text:'실행 소프트웨어의 구성, 설치 절차 등에 관한 설명을 포함하여야 한다.',
+    hint:'구성요소와 설치 순서. 1회차 구성도의 순서와 같게 적습니다.', naOften:[] }
+];
+
+const TYPE_ORDER = {
+  web:    [3,4,8,5,6,7,9,1,2,10],
+  app:    [5,9,3,4,8,6,7,1,2,10],
+  device: [9,3,8,4,6,7,5,10,1,2],
+  api:    [4,3,9,8,6,7,5,10,1,2]
+};
+const TYPE_LABEL = { web:'웹', app:'모바일 앱', device:'장비 탑재형', api:'API·연계 모듈' };
+const TYPE_TIP = {
+  web:'3장 구성·운영 조건과 4장 기능 개요(화면 단위)에서 시간이 가장 많이 걸립니다.',
+  app:'5장 사용 환경(OS 버전·권한)과 9장 스토어 배포 절차를 먼저 채우세요.',
+  device:'9장 설치 절차에 장비 사양을, 3장에 HW 의존성을 함께 적습니다.',
+  api:'4장 기능 개요를 오퍼레이션 단위로. UI가 없으면 5장 해당 칸은 사유를 남깁니다.'
+};
+
+/* ---------- 2. 상태 ---------- */
+const state = {};
+ITEMS.forEach(it => { state[it.code] = { na:false, content:'', reason:'', touched:false }; });
+let currentTab = 'outline';
+let updateTimer = null;
+
+/* ---------- 3. 유틸 ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function refOf(code){ return '제10조' + code; }
+function readProduct(){
+  const type = document.getElementById('pType').value || 'web';
+  return {
+    name: document.getElementById('pName').value.trim(),
+    version: document.getElementById('pVer').value.trim(),
+    vendor: document.getElementById('pVendor').value.trim(),
+    type: type,
+    deployType: TYPE_LABEL[type] || TYPE_LABEL.web
+  };
+}
+function readComponents(){
+  return document.getElementById('pComp').value.split('\n')
+    .map(l => l.trim()).filter(Boolean)
+    .map(l => { const p = l.split('|').map(x => x.trim()); return { name:p[0] || '', type:p[1] || '', spec:p[2] || '' }; });
+}
+function filledItems(){ return ITEMS.filter(it => state[it.code].content.trim() && !state[it.code].na); }
+function naItems(){ return ITEMS.filter(it => state[it.code].na); }
+function remainingItems(){ return ITEMS.filter(it => !state[it.code].na && !state[it.code].content.trim()); }
+
+/* ---------- 4. 렌더 ---------- */
+function renderTypeChips(){
+  const type = document.getElementById('pType').value;
+  const order = TYPE_ORDER[type] || [];
+  const labels = order.map(n => { const ch = CHAPTERS.find(c => c.no === n); return '<span class="chip">' + n + '. ' + esc(ch ? ch.title : '') + '</span>'; }).join('<span class="chip muted">→</span>');
+  document.getElementById('typeChips').innerHTML =
+    '<span class="chip muted">권장 작성 순서</span>' + labels + '<div class="card-note" style="width:100%;margin:6px 0 0;">' + esc(TYPE_TIP[type] || '') + '</div>';
+  updateHintChips();
+}
+function updateHintChips(){
+  const type = document.getElementById('pType').value;
+  document.querySelectorAll('.row').forEach(row => {
+    const chip = row.querySelector('.hintchip');
+    if(!chip) return;
+    const types = (chip.dataset.types || '').split(',');
+    chip.style.display = types.indexOf(type) >= 0 ? '' : 'none';
+  });
+}
+function renderOutline(){
+  const host = document.getElementById('outline');
+  host.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const items = ITEMS.filter(it => it.chapter === ch.no);
+    const box = document.createElement('div');
+    box.className = 'chapter';
+    let html = '<h3><span class="ch-no">' + ch.no + '장</span>' + esc(ch.title) + '<span class="ch-count">' + items.length + '칸</span></h3>';
+    if(!items.length){
+      html += '<p class="empty-note">조항 대응 없음 — 용어·개정 이력 등 자유 구성 칸입니다.</p>';
+    } else {
+      items.forEach(it => {
+        const st = state[it.code];
+        const naTypes = (it.naOften || []).join(',');
+        html += '<div class="row' + (st.na ? ' is-na' : '') + '" data-code="' + it.code + '">' +
+          '<div class="row-head">' +
+            '<span class="code">' + it.code + '</span>' +
+            '<span class="badge-mini ' + (it.cond ? 'cond' : 'must') + '">' + (it.cond ? '해당 시' : '명시') + '</span>' +
+            '<span class="label">' + esc(it.label) + '</span>' +
+            (naTypes ? '<span class="hintchip" data-types="' + naTypes + '" style="display:none;">이 유형에서 자주 제외되는 칸</span>' : '') +
+          '</div>' +
+          '<p class="official">' + esc(it.text) + '</p>' +
+          '<p class="hint">' + esc(it.hint) + '</p>' +
+          '<div class="row-fields">' +
+            '<textarea rows="2" data-role="content" placeholder="작성 내용 (빈칸으로 두면 미작성으로 계산됩니다)">' + esc(st.content) + '</textarea>' +
+            '<div class="na-box">' +
+              '<label class="na-toggle"><input type="checkbox" data-role="na"' + (st.na ? ' checked' : '') + ' /> 해당 없음</label>' +
+              '<input type="text" data-role="reason" placeholder="제외 사유 (예: UI 없음 · API만 제공)" value="' + esc(st.reason) + '"' + (st.na ? '' : ' disabled') + ' />' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      });
+    }
+    box.innerHTML = html;
+    host.appendChild(box);
+  });
+  updateHintChips();
+}
+
+/* ---------- 5. 자동 채움 ---------- */
+function seedValue(code){
+  const p = readProduct();
+  const comps = readComponents();
+  if(code === '②-1') return [p.name, p.version].filter(Boolean).join(' ');
+  if(code === '②-6') return p.name ? [p.name, '제품설명서', p.version].filter(Boolean).join(' ') : '';
+  if(code === '②-2') return [p.vendor, '○○시 ○○구 ○○로 1', 'https://example.com'].filter(Boolean).join(' · ');
+  if(code === '⑤' || code === '⑩'){
+    if(!comps.length) return '';
+    const lines = comps.map(c => '- ' + c.name + (c.spec ? ' (' + c.spec + ')' : '')).join('\n');
+    return (code === '⑤' ? '의존 SW·HW:\n' : '대상 구성요소:\n') + lines;
+  }
+  return '';
+}
+function applySeeds(){
+  ['②-1','②-2','②-6','⑤','⑩'].forEach(code => {
+    const st = state[code];
+    if(st.touched || st.na) return;
+    const v = seedValue(code);
+    if(!v) return;
+    st.content = v;
+    const ta = document.querySelector('.row[data-code="' + code + '"] [data-role="content"]');
+    if(ta) ta.value = v;
+  });
+}
+
+/* ---------- 6. 출력 생성 ---------- */
+function titleLine(){
+  const p = readProduct();
+  const head = [p.name || '○○ 제품', p.version].filter(Boolean).join(' ');
+  return head + ' — 제품설명서 목차 초안 (' + TYPE_LABEL[p.type] + ')';
+}
+function buildMarkdownOutline(){
+  const p = readProduct();
+  const on = 'x', off = ' ';
+  let out = '# ' + titleLine() + '\n\n';
+  out += '> 법적 근거: 과학기술정보통신부고시 제2024-41호 「소프트웨어 품질인증 운영에 관한 지침」 제10조(제품설명서 품질인증 기준).\n';
+  out += '> 이 파일은 목차·빈 양식 초안이며 인증 적합 판정이 아닙니다. 공식 고시·기관 안내가 우선합니다. 예시 값은 가상값입니다.\n';
+  if(p.vendor) out += '> 공급자: ' + p.vendor + '\n';
+  out += '\n';
+  CHAPTERS.forEach(ch => {
+    const items = ITEMS.filter(it => it.chapter === ch.no);
+    out += '## ' + ch.no + '. ' + ch.title + '\n\n';
+    if(!items.length){ out += '- (자유 구성: 용어, 개정 이력 등)\n\n'; return; }
+    items.forEach(it => {
+      const st = state[it.code];
+      const mark = st.na ? on : off;
+      let line = '- [' + mark + '] ' + it.code + ' ' + it.label;
+      if(st.na){
+        line += ' — 제외 후보' + (st.reason ? ': ' + st.reason : ' (사유 미작성)');
+      } else if(st.content.trim()){
+        line += ' — ' + st.content.trim().replace(/\n/g, ' / ');
+      }
+      out += line + '\n';
+    });
+    out += '\n';
+  });
+  return out;
+}
+function cell(s){ return String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>'); }
+function buildMarkdownTable(){
+  let out = '| 번호 | 고시 근거 | 요구 항목 | 작성 내용 | 해당 없음 사유 |\n';
+  out += '| --- | --- | --- | --- | --- |\n';
+  ITEMS.forEach(it => {
+    const st = state[it.code];
+    out += '| ' + it.code + ' | ' + refOf(it.code) + ' | ' + cell(it.label) + ' | ' +
+      cell(st.na ? '(제외 후보)' : st.content.trim()) + ' | ' + cell(st.na ? st.reason : '') + ' |\n';
+  });
+  return out;
+}
+function buildHtmlTable(){
+  let rows = '';
+  ITEMS.forEach(it => {
+    const st = state[it.code];
+    rows += '<tr><td>' + esc(it.code) + '</td><td>' + esc(refOf(it.code)) + '</td><td>' + esc(it.label) + '</td><td>' +
+      esc(st.na ? '(제외 후보)' : st.content.trim()).replace(/\n/g, '<br>') + '</td><td>' + esc(st.na ? st.reason : '') + '</td></tr>';
+  });
+  return '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:10pt;">' +
+    '<thead><tr style="background:#f1f5f9;"><th>번호</th><th>고시 근거</th><th>요구 항목</th><th>작성 내용</th><th>해당 없음 사유</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+function buildPrompt(){
+  const p = readProduct();
+  const comps = readComponents();
+  let out = '[요청] GS인증 제품설명서 초안 작성을 도와주세요.\n\n';
+  out += '## 제품 정보\n';
+  out += '- 제품명: ' + (p.name || '(미입력)') + '\n';
+  out += '- 버전: ' + (p.version || '(미입력)') + '\n';
+  out += '- 유형: ' + TYPE_LABEL[p.type] + '\n';
+  if(p.vendor) out += '- 공급자: ' + p.vendor + '\n';
+  if(comps.length){
+    out += '- 구성요소:\n';
+    comps.forEach(c => { out += '  - ' + c.name + (c.type ? ' / ' + c.type : '') + (c.spec ? ' / ' + c.spec : '') + '\n'; });
+  }
+  out += '\n## 지켜야 할 규칙\n';
+  out += '1. 아래 표의 “요구 항목”에 대해서만 작성하고, 표에 없는 항목을 새로 만들지 마세요.\n';
+  out += '2. 확인되지 않은 사실(수치·지원 OS·연계 시스템·기관명 등)은 추측해서 쓰지 말고 [확인 필요]로 남기세요.\n';
+  out += '3. “최고”, “완벽한”, “업계 1위” 같은 홍보성·단정 표현은 쓰지 마세요.\n';
+  out += '4. 실제 IP·계정·고객사명·직원 실명은 쓰지 말고 [마스킹] 또는 가상값으로 쓰세요.\n';
+  out += '5. 각 칸은 2~4문장, 평가자가 확인할 수 있는 사실 위주로 쓰세요.\n';
+  out += '6. 출력은 아래와 같은 표로 주세요: | 번호 | 요구 항목 | 초안 문장 | 근거·확인 필요 사항 |\n\n';
+  out += '## 요구 항목 (고시 제10조)\n\n| 번호 | 요구 항목 | 고시 문구 |\n| --- | --- | --- |\n';
+  ITEMS.forEach(it => { out += '| ' + it.code + ' | ' + cell(it.label) + ' | ' + cell(it.text) + ' |\n'; });
+  const na = naItems();
+  if(na.length){
+    out += '\n## 제외 예정 항목 (사유 확인용)\n';
+    na.forEach(it => { out += '- ' + it.code + ' ' + it.label + ' — 사유: ' + (state[it.code].reason || '(미작성)') + '\n'; });
+  }
+  out += '\n※ 위 초안은 제가 확인해 수정할 것이며, 최종 판단은 인증기관 검토에 따릅니다.\n';
+  return out;
+}
+function buildJson(){
+  const p = readProduct();
+  return JSON.stringify({
+    product: { name:p.name, version:p.version, vendor:p.vendor, deployType:p.deployType, scope:'none' },
+    components: readComponents().map((c, i) => ({ id:'c' + (i + 1), name:c.name, type:c.type, model:c.spec })),
+    specOutline: {
+      standard: '과학기술정보통신부고시 제2024-41호 제10조',
+      productType: p.type,
+      items: ITEMS.map(it => ({ code:it.code, label:it.label, status: state[it.code].na ? 'na' : (state[it.code].content.trim() ? 'written' : 'blank'), content: state[it.code].content, reason: state[it.code].reason }))
+    },
+    meta: { schemaVersion:'0.1', generatedBy:'spec-outline-generator.html', generatedAt:new Date().toISOString() }
+  }, null, 2);
+}
+
+/* ---------- 7. 화면 갱신 ---------- */
+function refresh(){
+  const f = filledItems().length, n = naItems().length, r = remainingItems().length;
+  document.getElementById('summary').innerHTML =
+    '<span class="pill">전체 ' + ITEMS.length + '칸</span>' +
+    '<span class="pill" style="background:var(--ok-soft);border-color:#bbf7d0;">작성 ' + f + '</span>' +
+    '<span class="pill" style="background:var(--na-soft);">해당 없음 ' + n + '</span>' +
+    '<span class="pill" style="background:var(--warn-soft);border-color:#fde68a;">남음 ' + r + '</span>';
+  renderPreview();
+}
+function renderPreview(){
+  const pre = document.getElementById('preview');
+  if(currentTab === 'outline') pre.textContent = buildMarkdownOutline();
+  else if(currentTab === 'table') pre.textContent = buildMarkdownTable();
+  else pre.textContent = buildPrompt();
+}
+function scheduleRefresh(){
+  clearTimeout(updateTimer);
+  updateTimer = setTimeout(refresh, 140);
+}
+function showTab(name){
+  currentTab = name;
+  ['outline','table','prompt'].forEach(t => {
+    const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if(btn) btn.classList.toggle('active', t === name);
+  });
+  renderPreview();
+}
+function setMsg(text, isErr){
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+
+/* ---------- 8. 복사 · 내려받기 ---------- */
+function copyPlain(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyRich(html, text){
+  const fail = () => setMsg(copyPlain(text) ? '표 서식 없이 텍스트로 복사했습니다(브라우저 제한).' : '복사에 실패했습니다. 미리보기에서 직접 선택해 복사해 주세요.', true);
+  if(!(navigator.clipboard && window.ClipboardItem && window.isSecureContext)){ fail(); return; }
+  try {
+    const item = new ClipboardItem({
+      'text/html': new Blob([html], { type:'text/html' }),
+      'text/plain': new Blob([text], { type:'text/plain' })
+    });
+    navigator.clipboard.write([item]).then(() => {
+      setMsg('표를 복사했습니다. 한글·워드에서 그대로 붙여넣으면 표로 들어갑니다.');
+    }).catch(fail);
+  } catch (e) { fail(); }
+}
+function copyHtmlTable(){
+  copyRich(buildHtmlTable(), buildMarkdownTable());
+}
+function copyMarkdown(){
+  copyRich(buildHtmlTable(), buildMarkdownOutline() + '\n' + buildMarkdownTable());
+}
+function copyOutline(){
+  copyRich('<pre>' + esc(buildMarkdownOutline()) + '</pre>', buildMarkdownOutline());
+}
+function copyPrompt(){
+  copyRich('<pre>' + esc(buildPrompt()) + '</pre>', buildPrompt());
+}
+function downloadFile(name, text, mime){
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function downloadMarkdown(){
+  const p = readProduct();
+  const base = (p.name || 'product-spec') + (p.version ? '-' + p.version : '') + '-outline';
+  downloadFile(base.replace(/[\\/:*?"<>|\s]+/g, '_') + '.md', buildMarkdownOutline() + '\n' + buildMarkdownTable(), 'text/markdown;charset=utf-8');
+  setMsg('마크다운 파일을 내려받았습니다.');
+}
+function exportJson(){
+  const p = readProduct();
+  const base = (p.name || 'product-profile') + (p.version ? '-' + p.version : '');
+  downloadFile(base.replace(/[\\/:*?"<>|\s]+/g, '_') + '.json', buildJson(), 'application/json;charset=utf-8');
+  setMsg('공통 JSON(product-profile)으로 저장했습니다. 1·2회차 도구와 같은 형식입니다.');
+}
+function printPage(){ window.print(); }
+
+/* ---------- 9. 입력 처리 ---------- */
+document.getElementById('pType').addEventListener('change', () => { renderTypeChips(); });
+['pName','pVer','pVendor','pComp'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => { applySeeds(); scheduleRefresh(); });
+});
+
+document.getElementById('outline').addEventListener('input', (e) => {
+  const row = e.target.closest('.row');
+  if(!row) return;
+  const code = row.dataset.code;
+  const role = e.target.dataset.role;
+  if(role === 'content'){ state[code].content = e.target.value; state[code].touched = true; }
+  else if(role === 'reason'){ state[code].reason = e.target.value; }
+  scheduleRefresh();
+});
+document.getElementById('outline').addEventListener('change', (e) => {
+  if(e.target.dataset.role !== 'na') return;
+  const row = e.target.closest('.row');
+  const code = row.dataset.code;
+  const on = e.target.checked;
+  state[code].na = on;
+  row.classList.toggle('is-na', on);
+  const reason = row.querySelector('[data-role="reason"]');
+  if(reason) reason.disabled = !on;
+  scheduleRefresh();
+});
+
+/* ---------- 10. JSON 불러오기 · 초기화 ---------- */
+function loadProfileJson(ev){
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const p = data.product || {};
+      const name = p.name || data.productName || '';
+      const version = p.version || data.version || '';
+      if(name) document.getElementById('pName').value = name;
+      if(version) document.getElementById('pVer').value = version;
+      if(p.deployType){
+        const t = String(p.deployType);
+        if(/앱|app|store|스토어/i.test(t)) document.getElementById('pType').value = 'app';
+        else if(/장비|어플라이언스|appliance|device/i.test(t)) document.getElementById('pType').value = 'device';
+        else if(/api|연계|모듈/i.test(t)) document.getElementById('pType').value = 'api';
+        else document.getElementById('pType').value = 'web';
+      }
+      const comps = data.components || data.nodes || [];
+      if(Array.isArray(comps) && comps.length){
+        document.getElementById('pComp').value = comps.map(c => {
+          const spec = [c.os, c.model, c.db].filter(Boolean).join(' ');
+          return [c.name || '', c.type || '', spec].join(' | ');
+        }).join('\n');
+      }
+      if(data.specOutline && Array.isArray(data.specOutline.items)){
+        data.specOutline.items.forEach(it => {
+          if(!state[it.code]) return;
+          state[it.code].content = it.content || '';
+          state[it.code].reason = it.reason || '';
+          state[it.code].na = it.status === 'na';
+          state[it.code].touched = !!(it.content || it.reason);
+        });
+      }
+      renderTypeChips();
+      renderOutline();
+      applySeeds();
+      refresh();
+      setMsg('공통 JSON에서 제품 정보를 불러왔습니다.');
+    } catch (e) {
+      setMsg('JSON 형식을 읽을 수 없습니다. product-profile 형식인지 확인해 주세요.', true);
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+function resetInputs(){
+  ['pName','pVer','pVendor','pComp'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('pType').value = 'web';
+  ITEMS.forEach(it => { state[it.code] = { na:false, content:'', reason:'', touched:false }; });
+  renderTypeChips();
+  renderOutline();
+  refresh();
+  setMsg('입력과 작성 내용을 초기화했습니다.');
+}
+
+/* ---------- 11. 시작 ---------- */
+renderTypeChips();
+renderOutline();
+refresh();
+</script>
+</body>
+</html>
