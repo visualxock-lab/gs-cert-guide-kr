@@ -626,6 +626,7 @@ function loadProfileJson(ev){
       const version = p.version || data.version || '';
       if(name) document.getElementById('pName').value = name;
       if(version) document.getElementById('pVer').value = version;
+      if(p.vendor) document.getElementById('pVendor').value = p.vendor;
       if(p.deployType){
         const t = String(p.deployType);
         if(/앱|app|store|스토어/i.test(t)) document.getElementById('pType').value = 'app';
